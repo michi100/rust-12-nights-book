@@ -1,0 +1,756 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第5章 構造体とenum - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第5章-構造体とenum"><a class="header" href="#第5章-構造体とenum">第5章 構造体とenum</a></h1>
+<div class="opening">
+<p>線路の信号は、毎晩、緑と赤が一緒に光る。信号の係が、赤のスイッチを切り忘れるのである。</p>
+<p>「明日から気をつけます」</p>
+<p>「明日には、忘れているんですよ。私も、あなたも」</p>
+<p>記録係の言うとおりである。わたしは設計図のスイッチを、つまみ1つに描き替えた。緑を指せば、赤は指せない。</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch05/dawn.svg" alt="夜明けの信号の操作盤。緑、黄、赤のどれか1つを指すつまみが付き、外された3つのスイッチが足元に置いてある。右の端から、設計図の線だけになっていく"><span class="img-wrapper"><img src="images/ch05/dawn.svg" alt="夜明けの信号の操作盤。緑、黄、赤のどれか1つを指すつまみが付き、外された3つのスイッチが足元に置いてある。右の端から、設計図の線だけになっていく"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>つまみを1つにすると、あり得ない組み合わせは、作ろうとしても作れない。この章では、そのつまみを、<code>enum</code>という型で作る。建物の名前や高さをひとまとめにする、<code>struct</code>という型も作る。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li>関係のある値を、<code>struct</code>で1つの型にまとめられる。</li>
+<li>あり得ない状態を作れないように、<code>enum</code>で型を設計できる。</li>
+<li>「値がないかもしれない」ことを、<code>Option</code>で表して扱える。</li>
+</ul>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章のコードも、<code>rust_12_nights</code>の<code>src/main.rs</code>に書く。リストごとに中身を全部消して書き直し、ターミナルで<code>~/rust_12_nights</code>に移って<code>cargo run</code>を実行する。演習の答えだけは、<code>book-code</code>の<code>exercises/ch05/src/lib.rs</code>に書く。</p>
+<h2 id="51-値をまとめる"><a class="header" href="#51-値をまとめる">5.1 値をまとめる</a></h2>
+<p>建物の名前と高さと階数を、別々の変数で持っていると、1棟増えるたびに変数が3つ増える。関数に渡すときも、順番を間違えやすい。15メートルで45階建てなら、1階の高さは33センチになる。</p>
+<p><code>struct</code>は、<a href="https://doc.rust-lang.org/book/ch05-01-defining-structs.html">関係のある値をまとめて、名前の付いた型</a>を作る。</p>
+<p class="cap"><b>リスト5-1</b>建物の型を作る<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">struct Building {
+    name: String,
+    height: u32,
+    floors: u32,
+}
+
+fn main() {
+    let tower = Building {
+        name: String::from("駅前ビル"),
+        height: 45,
+        floors: 15,
+    };
+    println!("{}は{}m、{}階建て", tower.name, tower.height, tower.floors);
+}</code></pre>
+<pre><code class="language-text">駅前ビルは45m、15階建て
+</code></pre>
+<p>まとめた値の1つずつを、フィールド(field)と呼ぶ。作るときは、すべてのフィールドに値を入れる。1つでも忘れると、コンパイルが止まる。図5-1のように、まとめた値は1つの値として扱える。渡せば全部がムーブし、片づくときも一緒に片づく。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch05/struct.svg" alt="名前と高さと階数を、Buildingという1つの型にまとめる"><span class="img-wrapper"><img src="images/ch05/struct.svg" alt="名前と高さと階数を、Buildingという1つの型にまとめる"></span></label></p>
+</div>
+
+<figcaption><b>図5-1</b>関係のある値を、structにまとめる</figcaption>
+</figure>
+<p>PythonやTypeScriptのクラスと違い、<code>struct</code>に書くのはデータである。処理は、次に説明する<code>impl</code>に書く。</p>
+<h2 id="52-処理を付ける"><a class="header" href="#52-処理を付ける">5.2 処理を付ける</a></h2>
+<p><code>impl</code>の中に、その型のための関数を書く。1つ目の引数が<code>self</code>の関数は、<code>tower.height()</code>のように値から呼べる。これを、メソッド(method)と呼ぶ。</p>
+<p class="cap"><b>リスト5-2</b>メソッドを付ける<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">#[derive(Debug)]
+struct Building {
+    name: String,
+    floors: u32,
+}
+
+impl Building {
+    fn new(name: &amp;str, floors: u32) -&gt; Self {
+        Self {
+            name: String::from(name),
+            floors,
+        }
+    }
+
+    fn height(&amp;self) -&gt; u32 {
+        self.floors * 3
+    }
+
+    fn add_floor(&amp;mut self) {
+        self.floors += 1;
+    }
+}
+
+fn main() {
+    let mut tower = Building::new("駅前ビル", 15);
+    println!("{}: {}m", tower.name, tower.height());
+    tower.add_floor();
+    println!("{tower:?}");
+}</code></pre>
+<pre><code class="language-text">駅前ビル: 45m
+Building { name: "駅前ビル", floors: 16 }
+</code></pre>
+<p>1つ目の引数を見れば、値をどう使うかが分かる。第4章で見た、3つの渡し方と同じである。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>1つ目の引数</th><th>意味</th><th>リスト5-2の例</th></tr>
+</thead>
+<tbody>
+<tr><td><code>&amp;self</code></td><td>読むために借りる</td><td><code>height</code></td></tr>
+<tr><td><code>&amp;mut self</code></td><td>書くために借りる</td><td><code>add_floor</code></td></tr>
+<tr><td><code>self</code></td><td>譲り受ける</td><td>なし</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>new</code>には<code>self</code>がない。値がまだないときに、<code>Building::new(...)</code>の形で呼ぶ。Pythonの<code>__init__</code>や、TypeScriptの<code>constructor</code>のような、特別な名前の関数はない。<code>new</code>という名前は、習慣である。<code>hello</code>でも動くが、読む人が一瞬、立ち止まる。</p>
+<p><code>impl</code>の中の<code>Self</code>は、いま処理を付けている型を表す。ここでは<code>Building</code>と同じである。頭が大文字の<code>Self</code>は型を、小文字の<code>self</code>は値を指す。</p>
+<p>フィールドと同じ名前の変数があるときは、<code>floors: floors</code>を<code>floors</code>と短く書ける。</p>
+<p><code>#[derive(Debug)]</code>は、確認用の表示<code>{:?}</code>を使えるようにする印である。仕組みは第8章で説明する。</p>
+<h3 id="名前のないフィールド"><a class="header" href="#名前のないフィールド">名前のないフィールド</a></h3>
+<p>中身が1つか2つなら、フィールドの名前を省いて作れる。これを、<a href="https://doc.rust-lang.org/book/ch05-01-defining-structs.html#creating-different-types-with-tuple-structs">タプル構造体</a>と呼ぶ。</p>
+<p class="cap"><b>リスト5-3</b>単位を型にする<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">struct Meters(u32);
+struct Floors(u32);
+
+fn to_meters(floors: Floors) -&gt; Meters {
+    Meters(floors.0 * 3)
+}
+
+fn main() {
+    let height = to_meters(Floors(15));
+    println!("{}メートル", height.0);
+}</code></pre>
+<pre><code class="language-text">45メートル
+</code></pre>
+<p>中身は、タプルと同じく<code>.0</code>で取り出す。<code>Meters</code>も<code>Floors</code>も中身は<code>u32</code>だが、別の型である。<code>to_meters(Meters(45))</code>と書き間違えると、コンパイルが止まる。第2章の物語で、門番は「450の単位は何か」と尋ねた。単位を型にしておくと、コンパイラも同じことを尋ねてくれる。</p>
+<h2 id="53-どれか1つ"><a class="header" href="#53-どれか1つ">5.3 どれか1つ</a></h2>
+<p>物語で見た信号機を、型にしてみる。電球ごとにスイッチを付けた設計は、<code>struct</code>では次のようになる。</p>
+<pre><code class="language-rust ignore">struct Signal {
+    green: bool,
+    yellow: bool,
+    red: bool,
+}</code></pre>
+<p><code>bool</code>が3つあれば、組み合わせは8通りある。正しいのは、そのうちの3通りである。残りの5通りを作らないように、使う人が気をつけるしかない。そして「気をつける」は、金曜の夕方によく壊れる。</p>
+<p><code>enum</code>は、「決めた候補のどれか1つ」を表す型を作る。</p>
+<p class="cap"><b>リスト5-4</b>信号機の状態をenumで表す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">enum Signal {
+    Green,
+    Yellow,
+    Red,
+}
+
+fn meaning(signal: Signal) -&gt; String {
+    match signal {
+        Signal::Green =&gt; String::from("進んでよい"),
+        Signal::Yellow =&gt; String::from("止まる用意"),
+        Signal::Red =&gt; String::from("止まれ"),
+    }
+}
+
+fn main() {
+    println!("{}", meaning(Signal::Green));
+    println!("{}", meaning(Signal::Yellow));
+    println!("{}", meaning(Signal::Red));
+}</code></pre>
+<pre><code class="language-text">進んでよい
+止まる用意
+止まれ
+</code></pre>
+<p><code>Signal</code>の値は、<code>Green</code>、<code>Yellow</code>、<code>Red</code>のどれかである。緑と赤が同時に点いた状態は、書き表す方法がない。図5-2に、2つの設計を比べる。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch05/states.svg" alt="boolが3つなら8通りでき、そのうち5通りはあり得ない。enumなら3通りしかない"><span class="img-wrapper"><img src="images/ch05/states.svg" alt="boolが3つなら8通りでき、そのうち5通りはあり得ない。enumなら3通りしかない"></span></label></p>
+</div>
+
+<figcaption><b>図5-2</b>2つの設計で、作れてしまう状態</figcaption>
+</figure>
+<p>気をつけて守る規則を、破れない形に変える。「入らないでください」の札を、壁に替えるのである。これが、型を設計するときの基本の考え方である。</p>
+<p><code>match</code>は、値がどの候補なのかを調べ、<code>=&gt;</code>の右を選ぶ。<code>if</code>と同じく、選ばれた枝の値が残る。</p>
+<p>つまみのたとえには、当てはまらない点がある。実物のつまみは、途中で止めることができる。<code>enum</code>の値には、途中がない。また、次に見るように、候補ごとに違う値を持たせることもできる。</p>
+<h2 id="54-エラーe0004の読み方"><a class="header" href="#54-エラーe0004の読み方">5.4 エラーE0004の読み方</a></h2>
+<p>黄色を書き忘れたら、どうなるだろうか。</p>
+<p class="cap"><b>リスト5-5</b>場合分けが1つ足りない<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">enum Signal {
+    Green,
+    Yellow,
+    Red,
+}
+
+fn meaning(signal: Signal) -&gt; String {
+    match signal {
+        Signal::Green =&gt; String::from("進んでよい"),
+        Signal::Red =&gt; String::from("止まれ"),
+    }
+}
+
+fn main() {
+    println!("{}", meaning(Signal::Green));
+    println!("{}", meaning(Signal::Yellow));
+    println!("{}", meaning(Signal::Red));
+}</code></pre>
+<p class="cap wide"><b>出力5-1</b>場合分けが足りないときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0004]: non-exhaustive patterns: `Signal::Yellow` not covered <b data-n="1"></b>
+  --&gt; src/main.rs:8:11
+   |
+ 8 |     match signal {
+   |           ^^^^^^ pattern `Signal::Yellow` not covered <b data-n="2"></b>
+   |
+note: `Signal` defined here
+  --&gt; src/main.rs:1:6
+   |
+ 1 | enum Signal {
+   |      ^^^^^^
+ 2 |     Green,
+ 3 |     Yellow,
+   |     ------ not covered <b data-n="3"></b>
+   = note: the matched value is of type `Signal`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+10 ~         Signal::Red =&gt; String::from("止まれ"),
+11 ~         Signal::Yellow =&gt; todo!(), <b data-n="4"></b>
+   |
+
+For more information about this error, try `rustc --explain E0004`.</pre>
+
+<div class="steps">
+<ol>
+<li>場合分けが、すべてを覆っていない。漏れているのは<code>Signal::Yellow</code>である。</li>
+<li>漏れがあるのは、8行目の<code>match</code>である。</li>
+<li>漏れた候補は、ここで定義されている。</li>
+<li>直し方の候補。<code>Yellow</code>の枝を足す。</li>
+</ol>
+</div>
+
+<p><a href="https://doc.rust-lang.org/error_codes/E0004.html">E0004</a>は、漏れた候補の名前まで教えてくれる。図5-3のように、<code>match</code>には、すべての候補の行き先が必要である。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch05/match.svg" alt="Yellowの行き先がないので、コンパイルが止まる"><span class="img-wrapper"><img src="images/ch05/match.svg" alt="Yellowの行き先がないので、コンパイルが止まる"></span></label></p>
+</div>
+
+<figcaption><b>図5-3</b>リスト5-5の場合分け</figcaption>
+</figure>
+<p><code>match</code>の漏れを調べる検査が本当に役立つのは、後から候補を増やしたときである。<code>Signal</code>に<code>Maintenance</code>(点検中)を足すと、対応していない<code>match</code>が、すべてエラーになる。直す場所を、コンパイラが一覧にしてくれる。探し回るはずだった時間で、お茶が飲める。</p>
+<p>「それ以外」を表す<code>_</code>を使えば、残りをまとめて書ける。</p>
+<pre><code class="language-rust ignore">match signal {
+    Signal::Green =&gt; String::from("進んでよい"),
+    _ =&gt; String::from("進んではいけない"),
+}</code></pre>
+<p>短くなるが、候補を増やしたときに、漏れを教えてもらえなくなる。自分で作った<code>enum</code>では、なるべく全部を並べて書くとよい。</p>
+<h2 id="55-値を持つenum"><a class="header" href="#55-値を持つenum">5.5 値を持つenum</a></h2>
+<p>候補ごとに、違う値を持たせられる。</p>
+<p class="cap"><b>リスト5-6</b>候補ごとに違う値を持たせる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">enum Plan {
+    Keep,
+    AddFloors(u32),
+    Rename { name: String },
+}
+
+fn explain(plan: &amp;Plan) -&gt; String {
+    match plan {
+        Plan::Keep =&gt; String::from("何もしない"),
+        Plan::AddFloors(0) =&gt; String::from("0階分なので、何もしない"),
+        Plan::AddFloors(n) =&gt; format!("{n}階分高くする"),
+        Plan::Rename { name } =&gt; format!("名前を{name}に変える"),
+    }
+}
+
+fn main() {
+    let plans = [
+        Plan::Keep,
+        Plan::AddFloors(0),
+        Plan::AddFloors(3),
+        Plan::Rename {
+            name: String::from("市民会館"),
+        },
+    ];
+    for plan in &amp;plans {
+        println!("{}", explain(plan));
+    }
+}</code></pre>
+<pre><code class="language-text">何もしない
+0階分なので、何もしない
+3階分高くする
+名前を市民会館に変える
+</code></pre>
+<p><code>match</code>の左側は、形を調べるのと同時に、中の値を取り出す。<code>Plan::AddFloors(n)</code>なら、階数が<code>n</code>に入る。これを、パターン(pattern)と呼ぶ。リスト5-6の<code>plan</code>は参照なので、<code>n</code>も階数への参照になる。値そのものを使いたいときは、<code>*n</code>と書く。パターンは上から順に調べられるので、<code>AddFloors(0)</code>のような狭い条件を先に書く。</p>
+<p>Pythonなら、<code>kind</code>という文字列と、使ったり使わなかったりするフィールドを持つクラスで表すかもしれない。<code>enum</code>では、「階数を持つのは、<code>AddFloors</code>のときだけ」ということが、型に書いてある。</p>
+<p>TypeScriptで近いのは、<code>enum</code>ではなく、<a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions">判別可能なユニオン型</a>である。TypeScriptの<code>enum</code>は<a href="https://www.typescriptlang.org/docs/handbook/enums.html">名前の付いた定数を並べるもの</a>で、種類ごとに違う値を持たせることはできない。</p>
+<h3 id="いろいろなパターン"><a class="header" href="#いろいろなパターン">いろいろなパターン</a></h3>
+<p>数や範囲も、パターンに書ける。</p>
+<p class="cap"><b>リスト5-7</b>階数で分ける<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn size(floors: u32) -&gt; String {
+    match floors {
+        0 =&gt; String::from("建物がない"),
+        1 | 2 =&gt; String::from("低い"),
+        3..=15 =&gt; String::from("中くらい"),
+        n if n % 10 == 0 =&gt; format!("高い。ちょうど{n}階"),
+        _ =&gt; String::from("高い"),
+    }
+}
+
+fn main() {
+    for floors in [0, 2, 15, 40, 41] {
+        println!("{floors}: {}", size(floors));
+    }
+}</code></pre>
+<pre><code class="language-text">0: 建物がない
+2: 低い
+15: 中くらい
+40: 高い。ちょうど40階
+41: 高い
+</code></pre>
+<ul>
+<li><code>1 | 2</code>は、1か2である。</li>
+<li><code>3..=15</code>は、3から15までの範囲である。</li>
+<li><code>n if 条件</code>は、値を<code>n</code>に入れ、条件が成り立つときだけ選ぶ。</li>
+<li><code>_</code>は、それ以外の全部である。</li>
+</ul>
+<h2 id="56-値がないとき"><a class="header" href="#56-値がないとき">5.6 値がないとき</a></h2>
+<p>高さを測っていない建物は、どう表せばよいだろう。<code>0</code>を入れると、高さ0メートルの建物と区別できない。それはもう、建物ではなく地面である。Pythonなら<code>None</code>、TypeScriptなら<code>null</code>や<code>undefined</code>を入れるところである。</p>
+<p>Rustの標準ライブラリには、<a href="https://doc.rust-lang.org/std/option/">「値があるか、ないか」を表す<code>Option</code></a>という<code>enum</code>がある。</p>
+<pre><code class="language-rust ignore">enum Option&lt;T&gt; {
+    None,
+    Some(T),
+}</code></pre>
+<p><code>T</code>には、好きな型が入る。<code>Option&lt;u32&gt;</code>なら、<code>Some(45)</code>か<code>None</code>のどちらかである。<code>Option::</code>を付けずに書ける。</p>
+<p class="cap"><b>リスト5-8</b>高さが分からない建物を扱う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn describe(height: Option&lt;u32&gt;) -&gt; String {
+    match height {
+        Some(meters) =&gt; format!("{}階分くらい", meters / 3),
+        None =&gt; String::from("まだ測っていない"),
+    }
+}
+
+fn main() {
+    println!("{}", describe(Some(45)));
+    println!("{}", describe(None));
+}</code></pre>
+<pre><code class="language-text">15階分くらい
+まだ測っていない
+</code></pre>
+<p><code>Option&lt;u32&gt;</code>は、<code>u32</code>とは別の型である。<code>height + 3</code>と書くとエラーになり、先に場合分けをして、中身を取り出すことを求められる。図5-4に、Pythonとの違いを示す。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch05/option.svg" alt="PythonではNoneかもしれない値をそのまま使え、RustのOptionは場合分けを求める"><span class="img-wrapper"><img src="images/ch05/option.svg" alt="PythonではNoneかもしれない値をそのまま使え、RustのOptionは場合分けを求める"></span></label></p>
+</div>
+
+<figcaption><b>図5-4</b>値がないかもしれないときの、扱いの違い</figcaption>
+</figure>
+<p>Pythonでも、型ヒントと検査の道具を使えば、確認の漏れを見つけられる。TypeScriptも、<a href="https://www.typescriptlang.org/tsconfig/strictNullChecks.html"><code>strictNullChecks</code>という設定を有効にすると</a>、動かす前に漏れを指摘する。Rustでは、その検査がコンパイルに組み込まれていて、避けて通れない。シートベルトを締めるまで動かない車、と思えばよい。</p>
+<p>標準ライブラリの関数も、見つからないかもしれないときは<code>Option</code>を返す。たとえば、<code>heights[i]</code>は、<code>i</code>が範囲の外だとプログラムを止めるが、<code>heights.get(i)</code>は<code>None</code>を返す。</p>
+<h2 id="57-片方だけを調べる"><a class="header" href="#57-片方だけを調べる">5.7 片方だけを調べる</a></h2>
+<p><code>Some</code>のときだけ何かをしたいなら、<code>if let</code>で短く書ける。</p>
+<p class="cap"><b>リスト5-9</b>if letとlet else<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn first_height(heights: &amp;[u32]) -&gt; u32 {
+    let Some(first) = heights.first() else {
+        return 0;
+    };
+    *first
+}
+
+fn main() {
+    let heights = [12, 45, 30];
+    if let Some(height) = heights.get(1) {
+        println!("2棟目は{height}m");
+    }
+    if let Some(height) = heights.get(9) {
+        println!("10棟目は{height}m");
+    } else {
+        println!("10棟目はない");
+    }
+    println!("{} {}", first_height(&amp;heights), first_height(&amp;[]));
+}</code></pre>
+<pre><code class="language-text">2棟目は45m
+10棟目はない
+12 0
+</code></pre>
+<ul>
+<li><code>if let パターン = 値</code>は、パターンに合ったときだけ、波括弧の中を実行する。</li>
+<li><code>let パターン = 値 else { ... };</code>は、合わなかったときに、波括弧の中を実行し、<code>return</code>などでその場から抜ける。合ったときは、取り出した値を続きの行で使える。</li>
+<li><code>first()</code>は、最初の要素への参照を、<code>Option</code>に入れて返す。<code>*first</code>で、中の値を取り出している。</li>
+</ul>
+<p>パターンに合う間だけ繰り返すなら、<code>while let</code>を使う。</p>
+<p class="cap"><b>リスト5-10</b>空になるまで取り出す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let mut visits = vec!["駅", "薬屋", "資料室"];
+    while let Some(place) = visits.pop() {
+        println!("次は{place}");
+    }
+    println!("全部回った");
+}</code></pre>
+<pre><code class="language-text">次は資料室
+次は薬屋
+次は駅
+全部回った
+</code></pre>
+<p><code>pop()</code>は、<code>Vec</code>の最後の値を取り出し、<code>Option</code>に入れて返す。空なら<code>None</code>を返すので、そこで繰り返しが終わる。</p>
+<p><code>match</code>、<code>if let</code>、<code>let else</code>のどれを使うかは、読みやすさで選べばよい。候補が3つ以上あるなら、漏れを調べてくれる<code>match</code>が向いている。</p>
+<p>中身を無理に取り出す<code>unwrap()</code>もある。<code>None</code>なら、プログラムがその場で止まる。中身があるほうに、全部を賭ける方法である。いつ使ってよいかは、第6章で考える。</p>
+<section class="column">
+<h2 id="あり得ない状態を作れなくする"><a class="header" href="#あり得ない状態を作れなくする">あり得ない状態を作れなくする</a></h2>
+<p>間違いを減らす方法は、大きく分けて2つある。間違えていないかを毎回確かめるか、間違えようのない形にするかである。</p>
+<p>「あり得ない状態を、表せないようにする」という心得がある。Jane Streetという会社の技術者が、OCamlという言語で書くときの心得として、<a href="https://blog.janestreet.com/effective-ml-revisited/">講義で挙げた言葉</a>の1つである。Rustの<code>enum</code>と<code>match</code>は、<a href="https://doc.rust-lang.org/reference/influences.html">そのOCamlなどから受け継いだ</a>ものなので、同じ心得がそのまま役に立つ。</p>
+<p><code>Option</code>も、この心得でできている。<code>null</code>をどこにでも入れられる言語では、どの変数も、空かもしれない。<code>null</code>を考え出したTony Hoareは、後に、自分の<a href="https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html#the-option-enum">「10億ドルの間違い」と呼んだ</a>。Rustでは、空かもしれない値は<code>Option</code>と書く。書いていなければ、必ず値がある。</p>
+<p>確かめるコードは、書き忘れることがある。書けば、読む人が増えるたびに読まれる。作れない状態には、確かめるコードも、テストも、説明も書かなくてよい。</p>
+<p>型を考えるときは、「何を表せるか」と一緒に、「何を表せてしまうか」も数えてみよう。図5-2では、8通りを3通りに減らした。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>演習は、<code>exercises/ch05/src/lib.rs</code>に書く。型の定義は用意してある。テストは、ターミナルで<code>exercises</code>フォルダに移って実行する。</p>
+<p>5日目の分は、演習1と演習2である。演習3は、時間の余った日に解けばよい。</p>
+<div class="exercise">
+<h3 id="演習1基本-図形の面積"><a class="header" href="#演習1基本-図形の面積">演習1(基本) 図形の面積</a></h3>
+<p>円か長方形を表す<code>Shape</code>に、面積を返すメソッド<code>area</code>を書いてみよう。円の面積は、円周率に半径を2回掛けた値である。</p>
+<pre><code class="language-bash">cargo test -p ch05 --test ex1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>図形の種類によって、計算の式が変わる。種類を調べることと、中の値を取り出すことを、同時にできないだろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>match self</code>で場合分けをする。取り出し方は、リスト5-6の<code>explain</code>と同じである。円周率は、<code>std::f64::consts::PI</code>と書く。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">match self {
+    Shape::Circle(radius) =&gt; /* 円の面積 */,
+    Shape::Rectangle { width, depth } =&gt; /* 長方形の面積 */,
+}</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2応用-信号機の次の状態"><a class="header" href="#演習2応用-信号機の次の状態">演習2(応用) 信号機の次の状態</a></h3>
+<p>信号機の1分後の状態を返すメソッド<code>next</code>を書いてみよう。</p>
+<ul>
+<li>緑は黄、黄は赤、赤は緑になる。</li>
+<li><code>Maintenance(n)</code>は、点検の残りがn分という意味で、1分ごとに1減る。残りが1分以下なら、赤に戻る。</li>
+</ul>
+<pre><code class="language-bash">cargo test -p ch05 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>「いまの状態」から「次の状態」への対応表を、先に紙に書いてみよう。<code>Maintenance</code>は、残りの分数によって行き先が2つに分かれる。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>パターンには、数や範囲も書ける。上から順に調べられるので、狭い条件を先に置く。</p>
+<p><code>u32</code>の0から1を引くと、どうなるだろうか。<code>u32</code>は、0より小さい数を表せない。<code>cargo run</code>や<code>cargo test</code>では、その場で止まる。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">match self {
+    Signal::Green =&gt; /* 次の状態 */,
+    // 黄と赤も書く
+    Signal::Maintenance(/* 1分以下 */) =&gt; /* 次の状態 */,
+    Signal::Maintenance(rest) =&gt; /* 1減らした状態 */,
+}</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3挑戦-見つからないかもしれない検索"><a class="header" href="#演習3挑戦-見つからないかもしれない検索">演習3(挑戦) 見つからないかもしれない検索</a></h3>
+<p>2つの関数を書いてみよう。</p>
+<ol>
+<li><code>find_height</code>は、名前が一致する最初の建物を探し、その高さを返す。建物がないときも、高さを測っていないときも、<code>None</code>を返す。</li>
+<li><code>describe</code>は、<code>Some(45)</code>なら<code>高さは45m</code>、<code>None</code>なら<code>高さは不明</code>という文字列を返す。</li>
+</ol>
+<pre><code class="language-bash">cargo test -p ch05 --test ex3
+</code></pre>
+<p>解けたら考えてみよう。「建物がない」と「測っていない」を区別したくなったら、戻り値の型をどう変えればよいだろうか。</p>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p><code>find_height</code>は、第4章の<code>first_word</code>に似ている。順に調べ、見つかったらその場で返し、最後まで見つからなければ「ない」を返す。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>for</code>と<code>if</code>と<code>return</code>を使う。<code>height</code>のフィールドは、すでに<code>Option&lt;u32&gt;</code>になっている。取り出して、包み直す必要はあるだろうか。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">for building in buildings {
+    if /* 名前が一致する */ {
+        return /* その建物の高さ */;
+    }
+}
+/* 見つからなかったとき */</code></pre>
+<p><code>describe</code>は、リスト5-8と同じ形になる。</p>
+</details>
+</div>
+
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li><code>struct</code>は、関係のある値を1つの型にまとめる。処理は<code>impl</code>に書く。</li>
+<li><code>enum</code>は、候補のどれか1つを表す。候補ごとに、違う値を持てる。</li>
+<li><code>match</code>は、すべての候補の行き先を求める。漏れはE0004になる。</li>
+<li>値がないかもしれないときは、<code>Option</code>を使う。</li>
+</ul>
+<p>「値がない」の次は、「失敗した」である。次の第6章では、失敗を値として扱う方法を学ぶ。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch05-00-structs.html">5 Using Structs</a>、<a href="https://doc.rust-lang.org/book/ch06-00-enums.html">6 Enums and Pattern Matching</a></p>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>困りごとは、1軒につき1枚、わたしの用紙に書き分けた。これも、朝の鐘には持っていかれない。記録係は、自分の家のことだけは書かない。</p>
+<p>「自分のことを書いたら、記録ではなくて日記です」</p>
+<p>海の向こうで、古い街の灯台が光っていた。記録係はずっと見ている。</p>
+<p>「あの明かりは、朝になってもあそこにあるんですね」</p>
+<p>「ここにも建てましょうか。わたしの材料なら、朝になっても残ります」</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n05.svg" alt="夜の街。信号機に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n05.svg" alt="夜の街。信号機に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch04.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch06.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch04.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch06.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

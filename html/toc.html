@@ -1,0 +1,46 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light" dir="ltr">
+    <head>
+        <!-- sidebar iframe generated using mdBook
+
+        This is a frame, and not included directly in the page, to control the total size of the
+        book. The TOC contains an entry for each page, so if each page includes a copy of the TOC,
+        the total size of the page becomes O(n**2).
+
+        The frame is only used as a fallback when JS is turned off. When it's on, the sidebar is
+        instead added to the main page by `toc.js` instead. The JavaScript mode is better
+        because, when running in a `file:///` URL, the iframed page would not be Same-Origin as
+        the rest of the page, so the sidebar and the main page theme would fall out of sync.
+        -->
+        <meta charset="UTF-8">
+        <meta name="robots" content="noindex">
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+    </head>
+    <body class="sidebar-iframe-inner">
+        <ol class="chapter"><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="cover.html" target="_parent">表紙</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="prologue.html" target="_parent">プロローグ</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="maegaki.html" target="_parent">まえがき</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="mokuji.html" target="_parent">目次</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch00.html" target="_parent">第0章 Rustを始める</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch01.html" target="_parent">第1章 Cで事故を起こす</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch02.html" target="_parent">第2章 cargoで動かす</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch03.html" target="_parent">第3章 所有権</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch04.html" target="_parent">第4章 借用とスライス</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch05.html" target="_parent">第5章 構造体とenum</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch06.html" target="_parent">第6章 エラー処理</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch07.html" target="_parent">第7章 コレクションと文字列</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch08.html" target="_parent">第8章 トレイトとジェネリクス</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch09.html" target="_parent">第9章 クロージャとイテレータ</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch10.html" target="_parent">第10章 ライフタイム</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch11.html" target="_parent">第11章 並列処理</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="ch12.html" target="_parent">第12章 灯台の記録帳を作る</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="reveal.html" target="_parent">種明かし</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="appendix.html" target="_parent">付録</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="atogaki.html" target="_parent">あとがき</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="colophon.html" target="_parent">奥付</a></span></li><li class="chapter-item expanded "><span class="chapter-link-wrapper"><a href="back.html" target="_parent">裏表紙</a></span></li></ol>
+    </body>
+</html>

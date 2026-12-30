@@ -1,0 +1,691 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第9章 クロージャとイテレータ - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第9章-クロージャとイテレータ"><a class="header" href="#第9章-クロージャとイテレータ">第9章 クロージャとイテレータ</a></h1>
+<div class="opening">
+<p>次の夜、わたしと記録係は灯台の1段目に上った。わたしが「次」と言うたびに、下の人たちが滑車の綱を引き、柱が1本ずつ上がってくる。</p>
+<p>記録係が、海を見ながら話しだした。</p>
+<p>「街で一番好きな花屋があるんです」</p>
+<p>「次の満月に、一緒に行きましょう」</p>
+<p>うっかり、わたしが先に言ってしまった。下で「はい」と声がして、柱が1本上がってくる。「次」と聞こえたらしい。</p>
+<p>記録係は柱ではなく、わたしを見ていた。</p>
+<p>「前にも、この話をしたんですね」</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch09/dawn.svg" alt="夜明けの、組み立て中の灯台。滑車の綱に「2段目」の柱が1本だけ下がり、「3段目」と「4段目」の柱は地面で待っている。右の塔の骨組みと明かりは、設計図の線だけになっている"><span class="img-wrapper"><img src="images/ch09/dawn.svg" alt="夜明けの、組み立て中の灯台。滑車の綱に「2段目」の柱が1本だけ下がり、「3段目」と「4段目」の柱は地面で待っている。右の塔の骨組みと明かりは、設計図の線だけになっている"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>上から「次」と言うまで何も上がってこない滑車が、Rustのイテレータである。この章では、その仕組みと、一緒によく使うクロージャという、名前のない小さな関数を、コードで作る。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li><code>map</code>、<code>filter</code>、<code>collect</code>などをつないで、ループを書き直せる。</li>
+<li>クロージャが、まわりの変数をどう使うかを説明できる。</li>
+<li>ループとイテレータのどちらが読みやすいかを、選べる。</li>
+</ul>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章のコードも、<code>rust_12_nights</code>の<code>src/main.rs</code>に書く。リストごとに中身を全部消して書き直し、ターミナルで<code>~/rust_12_nights</code>に移って<code>cargo run</code>を実行する。演習の答えだけは、<code>book-code</code>の<code>exercises/ch09/src/lib.rs</code>に書く。</p>
+<h2 id="91-ループの手間"><a class="header" href="#91-ループの手間">9.1 ループの手間</a></h2>
+<p>20メートルより高い建物について、階数の合計を求めたい。1階は3メートルとする。</p>
+<p class="cap"><b>リスト9-1</b>ループで書く<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let heights = [12, 45, 30];
+    let mut total = 0;
+    for height in &amp;heights {
+        if *height &gt; 20 {
+            total += height / 3;
+        }
+    }
+    println!("{total}");
+}</code></pre>
+<pre><code class="language-text">25
+</code></pre>
+<p>正しいが、読む人は、<code>total</code>がどう変わっていくかを追いかけなければならない。「高いものを選ぶ」「階数に直す」「合計する」という3つの考えが、ループの中で混ざっている。カレーなら、よく混ざっているほうがよいのだが。</p>
+<h2 id="92-流れでつなぐ"><a class="header" href="#92-流れでつなぐ">9.2 流れでつなぐ</a></h2>
+<p>リスト9-1と同じ計算を、イテレータ(iterator)で書く。イテレータは、値を1つずつ順に渡してくれるものである。</p>
+<p class="cap"><b>リスト9-2</b>イテレータで書く<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let heights = [12, 45, 30];
+    let total: i32 = heights
+        .iter()
+        .filter(|height| **height &gt; 20)
+        .map(|height| height / 3)
+        .sum();
+    println!("{total}");
+}</code></pre>
+<pre><code class="language-text">25
+</code></pre>
+<p>3つの考えが、3つの行に分かれた。図9-1のように、値は1つずつ流れていく。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch09/pipeline.svg" alt="12、45、30のうち、45と30が通り、15と10になり、合計25になる"><span class="img-wrapper"><img src="images/ch09/pipeline.svg" alt="12、45、30のうち、45と30が通り、15と10になり、合計25になる"></span></label></p>
+</div>
+
+<figcaption><b>図9-1</b>リスト9-2の、値の流れ</figcaption>
+</figure>
+<ul>
+<li><code>iter()</code>は、要素を1つずつ借りて流す。</li>
+<li><code>filter</code>は、条件に合うものを通す。</li>
+<li><code>map</code>は、1つずつ別の値に変える。</li>
+<li><code>sum</code>は、流れてきた値を合計する。何の型で合計するかを、変数の型で伝えている。</li>
+</ul>
+<p><code>filter</code>の中の<code>**</code>は、参照が2重になっているためである。<code>iter()</code>が参照を流し、<code>filter</code>はさらにそれを借りて調べる。<code>|&amp;&amp;height| height &gt; 20</code>と書いて、先に参照を外すこともできる。<code>map</code>の<code>height / 3</code>に<code>*</code>がないのは、足し算や割り算が、数への参照のままでもできるからである。大小を比べるときは、左と右の型をそろえる。</p>
+<p>Pythonなら、<code>sum(h // 3 for h in heights if h &gt; 20)</code>と書くところである。TypeScriptなら、配列の<code>filter</code>と<code>map</code>をつなげるので、形はRustに近い。Rustでは、処理の順番のとおりに、上から下へ読める。値は、流しそうめんのように、上から来て、下へ行く。</p>
+<h2 id="93-その場で作る関数"><a class="header" href="#93-その場で作る関数">9.3 その場で作る関数</a></h2>
+<p><code>filter</code>や<code>map</code>に渡した<code>|height| height / 3</code>が、クロージャ(closure)である。名前のない、小さな関数と考えてよい。1度しか使わないものに名前を考えるのは、意外と疲れる。<code>|</code>と<code>|</code>の間が引数、その後が本体である。型は、多くの場合に省ける。</p>
+<p>普通の関数との違いは、<a href="https://doc.rust-lang.org/book/ch13-01-closures.html#capturing-the-environment">まわりの変数を使えること</a>である。</p>
+<p class="cap"><b>リスト9-3</b>まわりの変数を使う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let heights = [12, 45, 30];
+    let min = 20;
+    let is_tall = |height: i32| height &gt; min;
+    println!("{} {}", is_tall(45), is_tall(12));
+
+    let mut count = 0;
+    let mut check = |height: i32| {
+        if height &gt; min {
+            count += 1;
+        }
+    };
+    for height in heights {
+        check(height);
+    }
+    println!("{count}棟");
+}</code></pre>
+<pre><code class="language-text">true false
+2棟
+</code></pre>
+<p><code>is_tall</code>は<code>min</code>を読み、<code>check</code>は<code>count</code>に書き込んでいる。書き込むクロージャは、呼ぶために<code>mut</code>が必要である。クロージャは、中身を見て、必要な分だけ借りる。図9-2に、3つの使い方を示す。第4章の、値の渡し方と同じ3つである。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch09/capture.svg" alt="読むなら借り、書くなら書くために借り、moveを付けると譲り受ける"><span class="img-wrapper"><img src="images/ch09/capture.svg" alt="読むなら借り、書くなら書くために借り、moveを付けると譲り受ける"></span></label></p>
+</div>
+
+<figcaption><b>図9-2</b>クロージャが、まわりの変数を使う3つの方法</figcaption>
+</figure>
+<h2 id="94-moveとe0382"><a class="header" href="#94-moveとe0382">9.4 moveとE0382</a></h2>
+<p>3つ目の「譲り受ける」は、<code>move</code>を付けて指定する。中で<code>drop(name)</code>のように値を手放すときは、付けなくても譲り受ける。<code>move</code>は、読むだけのときにも譲り受けさせる印である。何が起きるか、壊して確かめよう。</p>
+<p class="cap"><b>リスト9-4</b>クロージャに譲った後で使う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn main() {
+    let name = String::from("駅前ビル");
+    let greet = move || println!("ようこそ、{name}へ");
+    greet();
+    println!("{name}");
+}</code></pre>
+<p class="cap wide"><b>出力9-1</b>クロージャにムーブした値を使ったときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0382]: borrow of moved value: `name` <b data-n="1"></b>
+ --&gt; src/main.rs:5:16
+  |
+2 |     let name = String::from("駅前ビル");
+  |         ---- move occurs because `name` has type `String`, which does not implement the `Copy` trait
+3 |     let greet = move || println!("ようこそ、{name}へ");
+  |                 -------                      ---- variable moved due to use in closure <b data-n="2"></b>
+  |                 |
+  |                 value moved into closure here <b data-n="3"></b>
+4 |     greet();
+5 |     println!("{name}");
+  |                ^^^^ value borrowed here after move <b data-n="4"></b>
+  |
+help: consider cloning the value before moving it into the closure <b data-n="5"></b>
+  |
+3 ~     let value = name.clone();
+4 ~     let greet = move || println!("ようこそ、{value}へ");
+  |
+
+For more information about this error, try `rustc --explain E0382`.</pre>
+
+<div class="steps">
+<ol>
+<li>ムーブした後の値を使った。第3章と同じ、E0382である。</li>
+<li>クロージャの中で<code>name</code>を使っているので、ムーブした。</li>
+<li>ムーブした先は、このクロージャである。</li>
+<li>その後で、<code>name</code>を使った。</li>
+<li>直し方の候補。クロージャに渡す前に、複製を作る。</li>
+</ol>
+</div>
+
+<p>この例では、<code>move</code>を取れば直る。クロージャは<code>name</code>を読んでいるだけなので、借りれば足りる。</p>
+<p><code>move</code>が必要なのは、クロージャが、作った場所より長く使われるときである。関数からクロージャを返すときや、別のスレッドに渡すときがそれに当たる。借りた値が先に片づいてしまうので、持ち主ごと渡しておく。遠くへ引っ越す人には、本を貸すより、あげたほうが早い。スレッドの例は、第11章で出てくる。</p>
+<p class="cap"><b>リスト9-5</b>クロージャを返す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn taller_than(min: i32) -&gt; impl Fn(i32) -&gt; bool {
+    move |height| height &gt; min
+}
+
+fn main() {
+    let is_high_rise = taller_than(60);
+    println!("{} {}", is_high_rise(45), is_high_rise(90));
+}</code></pre>
+<pre><code class="language-text">false true
+</code></pre>
+<p><code>impl Fn(i32) -&gt; bool</code>は、「<code>i32</code>を受け取り、<code>bool</code>を返す、呼び出せる何か」という型である。<a href="https://doc.rust-lang.org/book/ch13-01-closures.html#moving-captured-values-out-of-closures"><code>Fn</code>、<code>FnMut</code>、<code>FnOnce</code></a>は、クロージャの使い方を表すトレイトで、<code>Fn</code>は読むだけなので何度でも、<code>FnMut</code>は書き込みながら何度でも、<code>FnOnce</code>は少なくとも1度は呼べることを表す。<code>Fn</code>を持つクロージャは、残りの2つも持つ。</p>
+<h2 id="95-3つの入り口"><a class="header" href="#95-3つの入り口">9.5 3つの入り口</a></h2>
+<p>イテレータの作り方は3つある。何が流れてくるかが違う。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>書き方</th><th>流れるもの</th><th>元の値</th><th><code>for</code>で書くと</th></tr>
+</thead>
+<tbody>
+<tr><td><code>v.iter()</code></td><td>読むための参照</td><td>使える</td><td><code>for x in &amp;v</code></td></tr>
+<tr><td><code>v.iter_mut()</code></td><td>書くための参照</td><td>使える。中身が変わりうる</td><td><code>for x in &amp;mut v</code></td></tr>
+<tr><td><code>v.into_iter()</code></td><td>値そのもの</td><td>ムーブしたので使えない</td><td><code>for x in v</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap"><b>リスト9-6</b>書き換える、譲る<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let mut heights = vec![12, 45, 30];
+    heights.iter_mut().for_each(|height| *height += 3);
+    println!("{heights:?}");
+
+    let names = vec![String::from("駅前ビル"), String::from("図書館")];
+    let labels: Vec&lt;String&gt; = names
+        .into_iter()
+        .map(|name| name + "(本館)")
+        .collect();
+    println!("{labels:?}");
+}</code></pre>
+<pre><code class="language-text">[15, 48, 33]
+["駅前ビル(本館)", "図書館(本館)"]
+</code></pre>
+<p><code>for_each</code>は、値を返さず、1つずつ処理する。ここまでの<code>for</code>ループも、中では同じ仕組みで動いている。</p>
+<p><code>into_iter()</code>で名前を譲り受けたので、複製せずに、後ろへ文字を足せた。文字列を<code>+</code>でつなぐときは、<a href="https://doc.rust-lang.org/book/ch08-02-strings.html#concatenating-with--or-format">左の<code>String</code>を譲り、右には<code>&amp;str</code>を書く</a>。迷ったら<code>iter()</code>から始め、中身を使い切ってよいなら<code>into_iter()</code>に変える。</p>
+<h2 id="96-受け取るまで動かない"><a class="header" href="#96-受け取るまで動かない">9.6 受け取るまで動かない</a></h2>
+<p>物語の柱は、上から「次」と言われるまで、下で止まっていた。イテレータも同じである。リスト9-2の<code>println!</code>の前に、次の1行を足してみよう。</p>
+<pre><code class="language-rust ignore">heights.iter().map(|h| println!("{h}"));</code></pre>
+<p>足した行は、何も表示しない。働いているつもりなのは、書いた本人だけである。コンパイラも警告を出す。その中に、次の1行がある。</p>
+<pre><code class="language-text">  = note: iterators are lazy and do nothing unless consumed
+</code></pre>
+<p><a href="https://doc.rust-lang.org/std/iter/#laziness">イテレータは怠け者(lazy)で、使われるまで何もしない</a>、という意味である。これを、遅延評価(lazy evaluation)と呼ぶ。<code>sum</code>、<code>count</code>、<code>collect</code>、<code>for</code>などが、受け取る人に当たる。</p>
+<p>第7章で使った<code>next()</code>は、次の1つだけを受け取る。</p>
+<pre><code class="language-rust">fn main() {
+    let heights = [12, 45];
+    let mut line = heights.iter();
+    println!("{:?} {:?} {:?}", line.next(), line.next(), line.next());
+}</code></pre>
+<pre><code class="language-text">Some(12) Some(45) None
+</code></pre>
+<p>出しきると、<code>None</code>になる。<code>for</code>や<code>collect</code>は、<code>None</code>が出るまで、<code>next()</code>を繰り返している。<code>take(4)</code>を挟むと、4つで打ち切る。</p>
+<p>動く順番も、確かめてみよう。</p>
+<p class="cap"><b>リスト9-7</b>動く順番を表示する<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let heights = [45, 12, 30];
+    let floors: Vec&lt;i32&gt; = heights
+        .iter()
+        .filter(|height| {
+            println!("調べる {height}");
+            **height &gt; 20
+        })
+        .map(|height| {
+            println!("変える {height}");
+            height / 3
+        })
+        .collect();
+    println!("{floors:?}");
+}</code></pre>
+<pre><code class="language-text">調べる 45
+変える 45
+調べる 12
+調べる 30
+変える 30
+[15, 10]
+</code></pre>
+<p>45を変えた後に、12を調べている。先に全部を調べてから、全部を変えるのではない。図9-3の右のように、1つずつ最後まで進む。途中の結果をためておく場所は必要ない。</p>
+<figure class="moving">
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch09/lazy.svg" alt="右では、45を調べて変えてから、12、30と進む。左では、3つとも調べた後で変える"><span class="img-wrapper"><img src="images/ch09/lazy.svg" alt="右では、45を調べて変えてから、12、30と進む。左では、3つとも調べた後で変える"></span></label></p>
+</div>
+
+<figcaption><b>図9-3</b>リスト9-7が動く順番</figcaption>
+</figure>
+<p>Pythonのジェネレータ式も、同じように1つずつ動く。リストの内包表記は、その場で全部を作る。TypeScriptの配列の<code>map</code>や<code>filter</code>も、<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map">呼ぶたびに新しい配列を作る</a>。Rustの<code>map</code>や<code>filter</code>は、名前は同じでも、ジェネレータのほうに近い。</p>
+<p>滑車のたとえには、当てはまらない点がある。実物の現場では、選ぶにも、掛けるにも、引くにも手間がかかる。Rustのイテレータは、最適化を付けて(<code>cargo run --release</code>で)コンパイルすると1つにまとめられ、<a href="https://doc.rust-lang.org/book/ch13-04-performance.html">ループで書いた場合と、ほぼ同じ速さで動く</a>。速さのために、ループへ書き直す必要は、多くの場合ない。</p>
+<h2 id="97-集める"><a class="header" href="#97-集める">9.7 集める</a></h2>
+<p><code>collect</code>は、流れてきた値を集めて、入れ物を作る。何に集めるかは、型で伝える。</p>
+<p class="cap"><b>リスト9-8</b>いろいろな入れ物に集める<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::collections::BTreeMap;
+
+fn main() {
+    let names = ["駅前ビル", "図書館"];
+    let heights = [45, 12];
+
+    let pairs: BTreeMap&lt;&amp;str, i32&gt; = names
+        .into_iter()
+        .zip(heights)
+        .collect();
+    println!("{}", pairs["図書館"]);
+
+    let initials: String = names
+        .iter()
+        .filter_map(|name| name.chars().next())
+        .collect();
+    println!("{initials}");
+}</code></pre>
+<pre><code class="language-text">12
+駅図
+</code></pre>
+<ul>
+<li><code>zip</code>は、2つの流れを組にする。</li>
+<li><code>filter_map</code>は、<code>Option</code>を返す処理を受け取り、<code>Some</code>の中身だけを流す。</li>
+</ul>
+<p><code>names.into_iter()</code>の後でも<code>names</code>を使えるのは、<code>&amp;str</code>の配列が<code>Copy</code>だからである。譲ったのは写しで、元が残っている。<code>Vec</code>なら、9.5節の表のとおり使えなくなる。</p>
+<p><code>Result</code>の流れを集めるときは、2通りの集め方がある。</p>
+<p class="cap"><b>リスト9-9</b>失敗を含む流れを集める<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let texts = ["12", "高い", "30"];
+
+    let each: Vec&lt;Result&lt;u32, _&gt;&gt; = texts
+        .iter()
+        .map(|t| t.parse())
+        .collect();
+    let succeeded = each.iter().flatten().count();
+    println!("{}件のうち、成功は{succeeded}件", each.len());
+
+    let all: Result&lt;Vec&lt;u32&gt;, _&gt; = texts
+        .iter()
+        .map(|t| t.parse::&lt;u32&gt;())
+        .collect();
+    println!("{all:?}");
+}</code></pre>
+<pre><code class="language-text">3件のうち、成功は2件
+Err(ParseIntError { kind: InvalidDigit })
+</code></pre>
+<p><code>Vec&lt;Result&lt;...&gt;&gt;</code>に集めると、1件ずつの結果が並ぶ。<code>flatten</code>は、<code>Ok</code>や<code>Some</code>の中身だけを流す。<code>Result&lt;Vec&lt;...&gt;&gt;</code>に集めると、<a href="https://doc.rust-lang.org/std/result/#collecting-into-result">全部が成功したときだけ<code>Ok</code>になり、失敗が見つかると、そこで止まって<code>Err</code>になる</a>。<code>_</code>は、「コンパイラに推測を任せる」という意味である。</p>
+<p>1つの値にまとめるには、<code>fold</code>を使う。最初の値と、まとめ方を渡す。雪だるまの芯と、転がし方を渡すのである。</p>
+<p class="cap"><b>リスト9-10</b>まとめる、調べる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let heights = [12, 45, 30];
+    let line = heights.iter().fold(String::from("高さ"), |text, height| {
+        format!("{text} {height}")
+    });
+    println!("{line}");
+    println!("{:?}", heights.iter().max());
+    println!("{}", heights.iter().any(|height| *height &gt; 40));
+    println!("{:?}", heights.iter().position(|height| *height == 30));
+}</code></pre>
+<pre><code class="language-text">高さ 12 45 30
+Some(45)
+true
+Some(2)
+</code></pre>
+<p><code>sum</code>や<code>max</code>のように、専用のものがあれば、そちらのほうが読みやすい。</p>
+<h2 id="98-どちらで書くか"><a class="header" href="#98-どちらで書くか">9.8 どちらで書くか</a></h2>
+<p>イテレータで書けることは、ループでも書ける。読みやすいほうを選べばよい。1行にまとめたことを自慢したくなったら、翌朝もう一度読んでみるとよい。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>場面</th><th>向いているもの</th></tr>
+</thead>
+<tbody>
+<tr><td>選ぶ、変える、集める、数える</td><td>イテレータ</td></tr>
+<tr><td>途中で<code>?</code>を使って抜けたい</td><td>ループ</td></tr>
+<tr><td>1回のループで、いくつもの変数を書き換える</td><td>ループ</td></tr>
+<tr><td>1つの流れに、処理が5段も6段も続く</td><td>途中で変数に分けるか、ループ</td></tr>
+</tbody>
+</table>
+</div>
+<p>AIが書いたコードでは、長いイテレータの連なりを見かけることがある。読めないときは、途中で<code>collect</code>して、<code>println!("{:?}")</code>で中身を見るとよい。どの段で何が流れているかが分かれば、残りは順に追える。</p>
+<section class="column">
+<h2 id="読みやすく書いても遅くならない"><a class="header" href="#読みやすく書いても遅くならない">読みやすく書いても遅くならない</a></h2>
+<p>処理を小さく分けて、<code>filter</code>や<code>map</code>でつなぐと、読みやすくなる。その代わりに、関数を呼ぶ手間や、途中の配列を作る手間が増えて、遅くなる言語も多い。Rustは、この引き換えをなくすことを目指した。公式の本は、イテレータを<a href="https://doc.rust-lang.org/book/ch13-04-performance.html">ゼロコストの抽象化</a>の1つに数えている。</p>
+<p>元になったのは、C++を作ったBjarne Stroustrupの言葉である。公式の本にも引用がある。使わない機能に、費用は払わない。使う機能は、手で書いても、それより速くはできない。</p>
+<p>仕組みは、型にある。8.1節で見たように、コンパイラは、使われた型ごとに専用の関数を作る。クロージャも、1つずつ別の型を持つ。どの処理がどうつながるのかを、コンパイラは動かす前に全部知っているので、1つのループにまとめられる。</p>
+<p>費用が消えたのではなく、払う人が変わったと考えるとよい。まとめるのはコンパイラなので、その分だけコンパイルに時間がかかる。また、普段の<code>cargo run</code>は、早くコンパイルを終えるために、この作業を省く。速さを比べるときは、必ず<code>--release</code>を付けよう。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>演習は、<code>exercises/ch09/src/lib.rs</code>に書く。どれもループでも解けるが、イテレータで書いてみよう。テストは、ターミナルで<code>exercises</code>フォルダに移って実行する。</p>
+<p>9日目の分は、演習1と演習2である。演習3は、時間の余った日に解けばよい。</p>
+<div class="exercise">
+<h3 id="演習1基本-ループを書き直す"><a class="header" href="#演習1基本-ループを書き直す">演習1(基本) ループを書き直す</a></h3>
+<p>次のループを、イテレータで書き直してみよう。高さが<code>min</code>以上の建物の名前を集める関数<code>tall_names</code>である。</p>
+<pre><code class="language-rust ignore">let mut names = Vec::new();
+for building in buildings {
+    if building.height &gt;= min {
+        names.push(building.name.clone());
+    }
+}
+names</code></pre>
+<pre><code class="language-bash">cargo test -p ch09 --test ex1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>ループの中でしていることを、日本語で3つに分けてみよう。「選ぶ」「取り出す」、あと1つは何だろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>iter</code>、<code>filter</code>、<code>map</code>、<code>collect</code>を、この順につなぐ。戻り値の型が書いてあるので、何に集めるかは<code>collect</code>に伝わる。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">buildings
+    .iter()
+    .filter(|building| /* 選ぶ条件 */)
+    .map(|building| /* 名前の複製 */)
+    .collect()</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2応用-高い建物の平均"><a class="header" href="#演習2応用-高い建物の平均">演習2(応用) 高い建物の平均</a></h3>
+<p>高さが<code>min</code>以上の建物について、高さの平均を返す関数<code>average_of_tall</code>を書いてみよう。1棟もなければ、<code>None</code>を返す。</p>
+<pre><code class="language-bash">cargo test -p ch09 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>平均には、合計と件数の両方が必要である。しかし、イテレータは、一度流しきると終わりである。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>高さだけを<code>Vec&lt;u32&gt;</code>に集めておけば、合計も件数も求められる。整数から小数への変換は、第2章の<code>as f64</code>を使う。</p>
+<p>件数が0のとき、割り算の結果はどうなるだろうか。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let heights: Vec&lt;u32&gt; = /* 高さを取り出し、選んで、集める */;
+if /* 空なら */ {
+    return None;
+}
+let total: u32 = /* 合計 */;
+Some(/* 小数で割る */)</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3挑戦-失敗を含む列を集める"><a class="header" href="#演習3挑戦-失敗を含む列を集める">演習3(挑戦) 失敗を含む列を集める</a></h3>
+<p><code>12,45,30</code>のような文字列を、整数の<code>Vec</code>にする関数<code>parse_heights</code>を書いてみよう。数字の前後の空白は取り除く。1つでも読めなければ、最初のエラーを返す。</p>
+<pre><code class="language-bash">cargo test -p ch09 --test ex3
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>分ける、空白を取る、整数にする、集める、の4つである。整数にするところで、失敗するかもしれない値が流れ始める。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>split(',')</code>は、イテレータを返す。リスト9-9の、2つ目の集め方が使える。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">text.split(',')
+    .map(|part| /* 空白を取って、整数にする */)
+    .collect()</code></pre>
+</details>
+</div>
+
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li>イテレータは、値を1つずつ流す。<code>filter</code>や<code>map</code>でつなぎ、<code>collect</code>や<code>sum</code>で受け取る。</li>
+<li>受け取るものがなければ、何も動かない。</li>
+<li>クロージャは、まわりの変数を、必要な分だけ借りて使う。<code>move</code>を付けると、読むだけでも譲り受ける。</li>
+<li>入り口は、<code>iter</code>(読む)、<code>iter_mut</code>(書く)、<code>into_iter</code>(譲る)の3つである。</li>
+</ul>
+<p>次の第10章では、これまで何度か目にした<code>'a</code>のような印の意味を学ぶ。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch13-00-functional-features.html">13 Iterators and Closures</a></p>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>「9回です。おかげで、初めて聞く顔が上手になりました」</p>
+<p>記録係は笑いだした。笑いながら、わたしの用紙を1枚取った。</p>
+<p>「これは書いておきます。2人のことなら、日記にはなりませんから。満月の夜に、私に渡してください」</p>
+<p>朝になると、街の消えた野原に灯台の骨組みだけが立っていた。</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n09.svg" alt="夜の街。工場に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n09.svg" alt="夜の街。工場に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch08.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch10.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch08.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch10.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

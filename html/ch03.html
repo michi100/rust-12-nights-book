@@ -1,0 +1,787 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第3章 所有権 - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第3章-所有権"><a class="header" href="#第3章-所有権">第3章 所有権</a></h1>
+<div class="opening">
+<p>次の夜、記録係の家に招かれた。本棚に1冊分の隙間がある。</p>
+<p>「『吾輩は猫である』を、昔、友人に譲ったんです」</p>
+<p>「返してもらわないんですか」</p>
+<p>「譲りましたから。読むのも片づけるのも、もう友人の自由です」</p>
+<p>記録係の指は、隙間をなでている。</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch03/dawn.svg" alt="夜明けの窓辺に立つ、1冊の本。左半分は赤い表紙のまま、右半分は、設計図の線だけになっている"><span class="img-wrapper"><img src="images/ch03/dawn.svg" alt="夜明けの窓辺に立つ、1冊の本。左半分は赤い表紙のまま、右半分は、設計図の線だけになっている"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>Rustの値と変数の間柄は、物語の本棚に似ている。値には、持ち主になる変数が1つある。渡せば、持ち主が替わる。片づけるのは、最後の持ち主である。</p>
+<p>この決まりを、所有権と呼ぶ。Rustを学ぶ人が、最初に戸惑い、最後まで頼ることになる仕組みである。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li>値の持ち主がどの変数かを、コードを読んで言える。</li>
+<li>ムーブした値を使ったときのエラー(E0382)を読み、原因に合った直し方を選べる。</li>
+<li>値がいつ、どの順番で片づくかを予想できる。</li>
+</ul>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章のコードも、<code>rust_12_nights</code>に書く。エディタで、ホームフォルダの<code>rust_12_nights</code>を開き、<code>src/main.rs</code>を表示しておく。演習に入るまでは、このファイルだけを触る。</p>
+<pre class="tree">~/rust_12_nights
+├── Cargo.toml     そのままにしておく
+└── src
+    └── <b>main.rs</b>    この章のリストは、全部ここに書く</pre>
+
+<p>どのリストも、それ1つで動くプログラムである。前のリストに書き足すのではなく、毎回、次の手順で入れ替える。</p>
+<div class="steps">
+<ol>
+<li><code>src/main.rs</code>の中身を全部消し、リストのとおりに書いて保存する。</li>
+<li>ターミナルで<code>rust_12_nights</code>フォルダに移り(<code>cd ~/rust_12_nights</code>)、<code>cargo run</code>を実行する。</li>
+<li>表示された最後の数行を、リストの下の出力と見比べる。わざとエラーを出すリストでは、<code>error</code>で始まる行から下を見比べる。<code>cargo</code>の報告は、本では省いた。</li>
+</ol>
+</div>
+
+<h2 id="31-片づける責任"><a class="header" href="#31-片づける責任">3.1 片づける責任</a></h2>
+<aside class="note">
+<p><strong>PythonやTypeScriptとの違い</strong></p>
+<p>Pythonでは、<a href="https://docs.python.org/3/reference/datamodel.html#objects-values-and-types">使われなくなったオブジェクトを、処理系が見つけて片づける</a>。TypeScriptを動かすJavaScriptの処理系も、<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management">使われなくなったメモリを、自動で返す</a>。どちらの片づけも、プログラムの実行中に行われる。</p>
+</aside>
+<p>プログラムは、長さが変わる文字列や、値の並びの中身を置くために、メモリのヒープ(heap)という領域を借りる。借りた場所は、使い終わったら返さなければならない。問題は、誰がいつ返すかである。台所の洗い物と同じで、決めておかないと、誰も手を付けないか、2人が同じ皿に手を伸ばす。</p>
+<p>第1章のCでは、プログラマーが<code>free</code>を書いて返した。返すのが早すぎれば、解放後の使用になる。2回返せば、二重解放になる。どちらの事故も、返す責任が誰にあるのかを、Cの言語が決めていないことから起きる。</p>
+<p>Rustは、その責任を持つ変数を、値ごとに1つ決める。変数を使える範囲がどこで終わるかは、コードを読めば分かる。そこでコンパイラが、範囲の終わりに、片づける処理を入れる。当番表を、コードから作ってくれるわけである。3通りのやり方を、図3-1に並べる。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch03/who-frees.svg" alt="Cは人が書き、PythonやTypeScriptは処理系が見つけ、Rustはコンパイラが入れる"><span class="img-wrapper"><img src="images/ch03/who-frees.svg" alt="Cは人が書き、PythonやTypeScriptは処理系が見つけ、Rustはコンパイラが入れる"></span></label></p>
+</div>
+
+<figcaption><b>図3-1</b>メモリを返す処理を、誰が用意し、いつ返すか</figcaption>
+</figure>
+<p>責任を持つ変数を値の持ち主と呼び、この仕組みを所有権(ownership)と呼ぶ。規則は次の3つである。</p>
+<ol>
+<li>値には、持ち主がいる。</li>
+<li>持ち主は、同時に1人だけである。</li>
+<li>持ち主がいなくなると、値は片づけられる。</li>
+</ol>
+<p>関数の中で作った変数は、それを囲む波括弧の終わりでいなくなる。詳しくは、3.7節で説明する。</p>
+<h2 id="32-ムーブ"><a class="header" href="#32-ムーブ">3.2 ムーブ</a></h2>
+<p>本棚の場面を、コードにしてみる。リスト3-1では、本の題名を<code>mine</code>から<code>yours</code>へ譲る。</p>
+<aside class="note">
+<p><code>String</code>は、中身をヒープに置く文字列の型である。<code>"..."</code>と書いただけの文字列は、長さを変えられない。<code>String::from("...")</code>は、それと同じ内容の、後から長さを変えられる<code>String</code>を作る。</p>
+</aside>
+<p class="cap"><b>リスト3-1</b>文字列をムーブする<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let mine = String::from("吾輩は猫である");
+    let yours = mine;
+    println!("{yours}");
+}</code></pre>
+<pre><code class="language-text">吾輩は猫である
+</code></pre>
+<p><code>let yours = mine;</code>で、持ち主が<code>mine</code>から<code>yours</code>へ替わった。これをムーブ(move)と呼ぶ。<code>main</code>の終わりで<code>yours</code>がいなくなると、文字列は片づけられる。片づける処理は、どこにも書いていない。書くところがないので、書き忘れることもない。</p>
+<p><code>String</code>の変数が直接持っているのは、<a href="https://doc.rust-lang.org/std/string/struct.String.html#representation">中身の番地、長さ、容量の3つ</a>である。容量は、確保してある場所の大きさを表す。ムーブで移るのも、この3つである。図3-2に示すとおり、ヒープにある文字は動かない。引っ越しというより、名義変更である。家はそのままで、表札が替わる。</p>
+<figure class="moving">
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch03/move.svg" alt="ムーブした後、ヒープの文字列を指すのはyoursだけになる"><span class="img-wrapper"><img src="images/ch03/move.svg" alt="ムーブした後、ヒープの文字列を指すのはyoursだけになる"></span></label></p>
+</div>
+
+<figcaption><b>図3-2</b>リスト3-1の3行目で起きること。ヒープの文字列を指す変数は、yoursの1つになる</figcaption>
+</figure>
+<p>動いていないことは、番地を比べると確かめられる。<code>as_ptr()</code>は、中身が置かれている番地を返す。</p>
+<p class="cap"><b>リスト3-2</b>ムーブの前後で番地を比べる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let mine = String::from("吾輩は猫である");
+    let before = mine.as_ptr();
+
+    let yours = mine;
+    println!("同じ場所か: {}", before == yours.as_ptr());
+}</code></pre>
+<pre><code class="language-text">同じ場所か: true
+</code></pre>
+<p>長い文字列をムーブしても、ヒープの中身を写す時間はかからない。</p>
+<p>もし、ムーブの後も<code>mine</code>を使えたら、図3-3のように、同じ場所に持ち主が2人いることになる。2人とも片づけようとすれば、二重解放が起きる。<code>mine</code>を使えなくする規則は、これを防いでいる。</p>
+<p>Pythonのリストや、TypeScriptのオブジェクトなら、<code>yours = mine</code>と書いた後も、両方の変数を使える。2つの変数は同じ物を指すので、片方から中身を変えると、もう片方から見ても変わっている。片づけは処理系が引き受けるので、指す変数がいくつあってもよいのである。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch03/two-owners.svg" alt="2人の持ち主が同じ場所を片づけようとしている"><span class="img-wrapper"><img src="images/ch03/two-owners.svg" alt="2人の持ち主が同じ場所を片づけようとしている"></span></label></p>
+</div>
+
+<figcaption><b>図3-3</b>持ち主が2人いると仮定した場合。実際のRustでは、mineが使えなくなるので起こらない</figcaption>
+</figure>
+<p>本棚のたとえには、当てはまらない点が2つある。1つは、いま見たとおり、ヒープの中身が動かないことである。本を譲れば、本そのものが動く。もう1つは、整数などの値では、譲ると写しが渡り、元の変数も使えることである。これは3.5節で説明する。</p>
+<h2 id="33-エラーe0382の読み方"><a class="header" href="#33-エラーe0382の読み方">3.3 エラーE0382の読み方</a></h2>
+<p>譲った後の<code>mine</code>を使うと、どうなるだろうか。わざと壊してみよう。赤い線を入れるのは門番の仕事なので、遠慮しなくてよい。</p>
+<p class="cap"><b>リスト3-3</b>ムーブした後の変数を使う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn main() {
+    let mine = String::from("吾輩は猫である");
+    let yours = mine;
+    println!("{yours}");
+    println!("{mine}");
+}</code></pre>
+<p><code>cargo run</code>を実行すると、コンパイラは次のエラーを出して止まる。初めて見ると、画面いっぱいに叱られた気分になる。実際には、同じことを、場所を変えて丁寧に説明している。赤い番号の順に読むと迷わない。</p>
+<p class="cap wide"><b>出力3-1</b>ムーブした値を使ったときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0382]: borrow of moved value: `mine` <b data-n="1"></b>
+ --&gt; src/main.rs:5:16 <b data-n="2"></b>
+  |
+2 |     let mine = String::from("吾輩は猫である");
+  |         ---- move occurs because `mine` has type `String`, which does not implement the `Copy` trait
+3 |     let yours = mine;
+  |                 ---- value moved here <b data-n="3"></b>
+4 |     println!("{yours}");
+5 |     println!("{mine}");
+  |                ^^^^ value borrowed here after move <b data-n="4"></b>
+  |
+help: consider cloning the value if the performance cost is acceptable <b data-n="5"></b>
+  |
+3 |     let yours = mine.clone();
+  |                     ++++++++
+
+For more information about this error, try `rustc --explain E0382`.</pre>
+
+<div class="steps">
+<ol>
+<li>何が起きたか。「ムーブした後の<code>mine</code>を借用しようとした」という意味である。借用(borrow)は、持ち主を替えずに値を使うことで、第4章で説明する。</li>
+<li>どこで起きたか。<code>src/main.rs</code>の5行目の16文字目である。</li>
+<li>原因。3行目で、値がムーブした。</li>
+<li>結果。5行目で、持ち主ではなくなった変数を使った。</li>
+<li>直し方の候補。いつも最善とは限らないので、1から4を理解してから検討する。</li>
+</ol>
+</div>
+
+<p>エラーコードの詳しい説明は、<a href="https://doc.rust-lang.org/error_codes/E0382.html">E0382のページ</a>か、<code>rustc --explain E0382</code>で読める。</p>
+<p>出力3-1の中ほど、<code>let mine</code>の行に付いた説明には、<code>String</code>は<code>Copy</code>トレイトを実装していない、とある。トレイト(trait)は、型が持つ性質を表す仕組みで、第8章で説明する。ここでは、「<code>String</code>は、渡すだけで写しが作られる型ではない」と読めばよい。</p>
+<h3 id="直し方の選び方"><a class="header" href="#直し方の選び方">直し方の選び方</a></h3>
+<p>直し方は、やりたいことで決まる。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>やりたいこと</th><th>直し方</th></tr>
+</thead>
+<tbody>
+<tr><td>譲った後は、元の変数を使わない</td><td><code>mine</code>ではなく<code>yours</code>を使う</td></tr>
+<tr><td>同じ内容の文字列が、本当に2つ必要である</td><td><code>mine.clone()</code>で複製する</td></tr>
+<tr><td>持ち主を替えず、読ませたい</td><td>借用を使う(第4章)</td></tr>
+</tbody>
+</table>
+</div>
+<p>リスト3-3では題名を2回表示したいので、文字列は1つで足りる。5行目の<code>mine</code>を、<code>yours</code>に直せばよい。直して、もう一度<code>cargo run</code>を実行してみよう。題名が2回表示される。</p>
+<p><code>help</code>に従って<code>clone</code>を付けても、エラーは消える。しかし、必要のない複製が1つ増える。エラーを消すことと、原因に合った直し方を選ぶことは、同じではない。火災報知器の音は、火を消しても止まるが、電池を抜いても止まる。</p>
+<h2 id="34-関数と所有権"><a class="header" href="#34-関数と所有権">3.4 関数と所有権</a></h2>
+<p>変数に代入したときと同じことが、関数の引数でも起きる。</p>
+<p class="cap"><b>リスト3-4</b>関数に値を渡す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn show(title: String) {
+    println!("題名: {title}");
+} // ここでtitleがいなくなり、文字列が片づく
+
+fn main() {
+    let book = String::from("坊っちゃん");
+    show(book);
+    // ここでbookを使うと、E0382になる
+}</code></pre>
+<pre><code class="language-text">題名: 坊っちゃん
+</code></pre>
+<p><code>book</code>の文字列は、<code>show</code>の引数<code>title</code>へムーブした。<code>main</code>に戻っても、<code>book</code>は使えない。見せるだけのつもりが、もらわれていったのである。</p>
+<p>関数から値を返すと、持ち主は呼び出し元へ移る。</p>
+<p class="cap"><b>リスト3-5</b>関数から値を返す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn add_mark(title: String) -&gt; String {
+    format!("『{title}』")
+}
+
+fn main() {
+    let book = String::from("坊っちゃん");
+    let marked = add_mark(book);
+    println!("{marked}");
+}</code></pre>
+<pre><code class="language-text">『坊っちゃん』
+</code></pre>
+<p><code>format!</code>は、<code>println!</code>と同じ書き方で、表示する代わりに新しい<code>String</code>を作る。<code>add_mark</code>が作った文字列は、戻り値として<code>marked</code>へ移る。元の<code>title</code>は、関数の終わりで片づく。図3-4に、渡すときと返すときの違いを示す。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch03/function.svg" alt="showに渡すとtitleが持ち主になり、add_markが返すとmarkedが持ち主になる"><span class="img-wrapper"><img src="images/ch03/function.svg" alt="showに渡すとtitleが持ち主になり、add_markが返すとmarkedが持ち主になる"></span></label></p>
+</div>
+
+<figcaption><b>図3-4</b>関数と持ち主。左はリスト3-4、右はリスト3-5</figcaption>
+</figure>
+<p>2つの値を返したいときは、<code>(String, String)</code>のように、丸括弧で組にする。この組を、タプル(tuple)と呼ぶ。</p>
+<p class="cap"><b>リスト3-6</b>2つの値を返す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn swap(left: String, right: String) -&gt; (String, String) {
+    (right, left)
+}
+
+fn main() {
+    let (a, b) = swap(String::from("東"), String::from("西"));
+    println!("{a} {b}");
+}</code></pre>
+<pre><code class="language-text">西 東
+</code></pre>
+<p><code>let (a, b)</code>は、組の中身を、2つの変数に分けて受け取る書き方である。組のまま<code>pair</code>という変数で受け取り、<code>pair.0</code>、<code>pair.1</code>のように番号で取り出すこともできる。番号は0から数える。</p>
+<p>関数に使わせるたびに値を譲り、戻り値で返してもらうのは、手間がかかる。隣の家にしょうゆを借りるたびに、譲渡の書類を2枚書くようなものである。渡さずに使わせる方法が、第4章の借用である。</p>
+<p>実は、ここまでのコードにも借用が出てきている。<code>println!("{book}")</code>で表示しても、<code>book.len()</code>で長さを調べても、<code>book</code>の持ち主は替わらない。どちらも値を借りて使うので、その後も<code>book</code>を使える。</p>
+<h2 id="35-写しが渡る型"><a class="header" href="#35-写しが渡る型">3.5 写しが渡る型</a></h2>
+<p>整数を別の変数に渡すと、<code>String</code>のときとは結果が変わる。</p>
+<p class="cap"><b>リスト3-7</b>整数を別の変数に渡す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let a = 10;
+    let b = a;
+    println!("a = {a}, b = {b}");
+}</code></pre>
+<pre><code class="language-text">a = 10, b = 10
+</code></pre>
+<p><code>a</code>は、<code>b</code>に渡した後も使える。整数は<code>Copy</code>という性質を持ち、渡すと写しが作られるためである。電話番号を人に教えても、自分の番号がなくならないのと似ている。</p>
+<p><code>i32</code>などの整数、<code>f64</code>などの小数、<code>bool</code>、<code>char</code>は、どれも<code>Copy</code>である。これらの値は、変数の中にすべて収まっている。写しを作っても、同じヒープの場所を2人が持つことにはならない。</p>
+<p><code>String</code>は<code>Copy</code>ではない。番地、長さ、容量をそのまま写すと、<a href="https://doc.rust-lang.org/std/marker/trait.Copy.html#whats-the-difference-between-copy-and-clone">二重解放につながる</a>からである。</p>
+<p>タプルは、中身がすべて<code>Copy</code>なら<code>Copy</code>になる。<code>(i32, i32)</code>は写しが渡り、<code>(i32, String)</code>はムーブする。</p>
+<h2 id="36-複製"><a class="header" href="#36-複製">3.6 複製</a></h2>
+<p><code>String</code>をもう1つ作りたいときは、<code>clone</code>を呼ぶ。</p>
+<p class="cap"><b>リスト3-8</b>文字列を複製する<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let original = String::from("こころ");
+    let copy = original.clone();
+    println!("{original} / {copy}");
+    println!("同じ場所か: {}", original.as_ptr() == copy.as_ptr());
+}</code></pre>
+<pre><code class="language-text">こころ / こころ
+同じ場所か: false
+</code></pre>
+<p><code>clone</code>は、ヒープに別の場所を借り、中身を写す。2つの文字列には、それぞれ持ち主がいる。そのため、両方とも使えて、それぞれ1回ずつ片づく。</p>
+<p>第0章のリスト0-2で<code>clone</code>が作ったのも、この複製である。渡すだけで作られる<code>Copy</code>の写しと違い、複製は、<code>clone</code>と書いた所でだけ作られる。</p>
+<p>ここまでに出てきた3つの渡り方を、図3-5で比べる。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch03/move-copy-clone.svg" alt="ムーブ、写し、複製の比較"><span class="img-wrapper"><img src="images/ch03/move-copy-clone.svg" alt="ムーブ、写し、複製の比較"></span></label></p>
+</div>
+
+<figcaption><b>図3-5</b>ムーブ、写し、複製の違い</figcaption>
+</figure>
+<p>中身が長いほど、写す時間とメモリが増える。<code>clone</code>を書く前に、「2つ目は本当に必要か」と考えてみよう。必要なら、ためらわずに使ってよい。</p>
+<h2 id="37-片づく順番"><a class="header" href="#37-片づく順番">3.7 片づく順番</a></h2>
+<p>持ち主の変数が使える範囲を、スコープ(scope)と呼ぶ。<code>let</code>で作った変数のスコープは、それを囲む波括弧の終わりまでである。</p>
+<aside class="note">
+<p>変数名の先頭の<code>_</code>は、「使っていなくても警告しなくてよい」とコンパイラに伝える印である。</p>
+</aside>
+<p>片づく瞬間は、普段は目に見えない。Rustは片づけ上手だが、それを自慢しない。そこで、片づくときに文字を表示する型を作って観察する。</p>
+<p class="cap"><b>リスト3-9</b>片づく瞬間を表示する<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">struct Book {
+    title: String,
+}
+
+impl Drop for Book {
+    fn drop(&amp;mut self) {
+        println!("片づけた: {}", self.title);
+    }
+}
+
+fn main() {
+    let _first = Book { title: String::from("1冊目") };
+    let _second = Book { title: String::from("2冊目") };
+    {
+        let _inner = Book { title: String::from("内側の本") };
+        println!("内側の終わり");
+    }
+    println!("mainの終わり");
+}</code></pre>
+<pre><code class="language-text">内側の終わり
+片づけた: 内側の本
+mainの終わり
+片づけた: 2冊目
+片づけた: 1冊目
+</code></pre>
+<p>新しい書き方が3つ出てきた。</p>
+<ul>
+<li><code>struct</code>は、いくつかの値をまとめた型を作る。Pythonの<code>dataclass</code>や、TypeScriptの<code>interface</code>で形を決めたオブジェクトに近い。第5章で説明する。</li>
+<li><code>impl Drop for Book</code>は、<code>Book</code>が片づくときに実行する処理を決める。<a href="https://doc.rust-lang.org/std/ops/trait.Drop.html"><code>Drop</code></a>は、そのためのトレイトである。</li>
+<li><code>Book { title: ... }</code>は、<code>Book</code>の値を作る。<code>&amp;mut self</code>は、片づくその値を指し、<code>self.title</code>で題名を読む。<code>&amp;mut</code>は第4章、<code>self</code>は第5章で説明する。</li>
+</ul>
+<p>図3-6に、それぞれの値が片づく場所を示す。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch03/drop-order.svg" alt="_inner、_second、_firstの順に片づく"><span class="img-wrapper"><img src="images/ch03/drop-order.svg" alt="_inner、_second、_firstの順に片づく"></span></label></p>
+</div>
+
+<figcaption><b>図3-6</b>リスト3-9の値が片づく順番。赤い番号の順に片づく</figcaption>
+</figure>
+<p>ここから、次のことが分かる。</p>
+<ul>
+<li>内側の波括弧で作った値は、その波括弧の終わりで片づく。</li>
+<li>同じスコープの変数は、<a href="https://doc.rust-lang.org/reference/destructors.html#drop-scopes">宣言した順の逆</a>に片づく。後から作った値は、先に作った値を使っているかもしれない。逆順なら、使われている値が先に消えることはない。積んだ皿を、上から下ろすのと同じである。</li>
+</ul>
+<p>関数の引数も、宣言した順の逆に片づく。</p>
+<p>ムーブした値は、新しい持ち主がいなくなるときに片づく。元の変数があった場所では、何も起きない。順番を考えるときは、「いまの持ち主は、どの変数か」を先に確かめる。</p>
+<h2 id="38-早めに片づける"><a class="header" href="#38-早めに片づける">3.8 早めに片づける</a></h2>
+<p>スコープの終わりを待たずに片づけたいときは、<code>drop</code>関数を使う。</p>
+<p class="cap"><b>リスト3-10</b>スコープの途中で片づける<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let draft = String::from("下書き");
+    println!("{draft}");
+    drop(draft);
+    println!("下書きは、もう片づいている");
+}</code></pre>
+<pre><code class="language-text">下書き
+下書きは、もう片づいている
+</code></pre>
+<p><code>drop</code>は特別な命令ではない。<a href="https://doc.rust-lang.org/std/mem/fn.drop.html">中身が空の、普通の関数</a>である。引数として受け取った値が、関数の終わりで片づく。ここまでに見た規則が、そのまま働いている。何もしないことで仕事を終える、うらやましい関数である。</p>
+<p>整数のような<code>Copy</code>の値を渡しても、片づくのは写しである。元の変数は使い続けられる。</p>
+<h2 id="39-第1章の事故とrust"><a class="header" href="#39-第1章の事故とrust">3.9 第1章の事故とRust</a></h2>
+<p>第1章の2つの事故を、Rustで書いてみる。まず、解放後の使用である。</p>
+<p class="cap"><b>リスト3-11</b>片づけた後に使う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn main() {
+    let book = String::from("吾輩は猫である");
+    drop(book);
+    println!("{book}");
+}</code></pre>
+<p>コンパイルすると、出力3-1と同じE0382になる。</p>
+<p class="cap"><b>出力3-2</b>片づけた後に使ったときのエラー(cargoの報告は省いた)</p>
+
+<pre><code class="language-text">error[E0382]: borrow of moved value: `book`
+ --&gt; src/main.rs:4:16
+  |
+2 |     let book = String::from("吾輩は猫である");
+  |         ---- move occurs because `book` has type `String`, which does not implement the `Copy` trait
+3 |     drop(book);
+  |          ---- value moved here
+4 |     println!("{book}");
+  |                ^^^^ value borrowed here after move
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+3 |     drop(book.clone());
+  |              ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+</code></pre>
+<p><code>drop(book)</code>で、文字列は<code>drop</code>関数へムーブした。<code>book</code>は、もう持ち主ではない。だから、片づいた後の文字列に、<code>book</code>から触れることはできない。</p>
+<p><code>help</code>は、ここでも<code>clone</code>を勧めている。従うとコンパイルは通るが、片づくのは複製のほうで、元の<code>book</code>は残る。早く片づけるという目的は果たせない。<code>help</code>をそのまま採用しないほうがよい例である。親切な助言も、こちらの用事までは知らない。</p>
+<p>次は、二重解放である。</p>
+<p class="cap"><b>リスト3-12</b>2回片づける<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn main() {
+    let book = String::from("吾輩は猫である");
+    drop(book);
+    drop(book);
+}</code></pre>
+<p>このコードも、2回目の<code>drop(book)</code>でE0382になる。<code>cargo run</code>で、エラーの全文を出してみよう。出力3-2と比べると、1行目の<code>borrow</code>が<code>use</code>に変わっている。今度は、借りるのではなく、譲ろうとしたためである。</p>
+<p>図3-7に、片づけた後の変数の違いを示す。Cのポインタには番地が残るが、Rustの<code>book</code>は使えなくなる。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch03/after-free.svg" alt="Cでは返した場所に触れてしまい、Rustではコンパイルで止まる"><span class="img-wrapper"><img src="images/ch03/after-free.svg" alt="Cでは返した場所に触れてしまい、Rustではコンパイルで止まる"></span></label></p>
+</div>
+
+<figcaption><b>図3-7</b>片づけた後の変数。CとRustの比較</figcaption>
+</figure>
+<p>2つの事故について、Cとの違いを表にまとめる。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>事故</th><th>Cで起きること</th><th>Rustの規則</th></tr>
+</thead>
+<tbody>
+<tr><td>解放後の使用</td><td>解放した後も、同じポインタで触れてしまう</td><td>片づけた後の変数は、ムーブ済みなので使えない</td></tr>
+<tr><td>二重解放</td><td>同じポインタを、2回<code>free</code>に渡せてしまう</td><td>持ち主は1人なので、片づくのは1回である</td></tr>
+</tbody>
+</table>
+</div>
+<p>どちらも、実行する前にコンパイラが止める。</p>
+<p>ただし、所有権がすべての問題を防ぐわけではない。片づかないまま残るメモリリークは、Rustでも起こりうる。標準ライブラリにも、<a href="https://doc.rust-lang.org/std/mem/fn.forget.html">値を片づけずに手放す関数</a>がある。また、ここで述べた保証は、通常のRustについてのものである。<code>unsafe</code>という印を付けた部分では、一部の確認をプログラマーが引き受ける。</p>
+<section class="column">
+<h2 id="片づけは持ち主に任せる"><a class="header" href="#片づけは持ち主に任せる">片づけは持ち主に任せる</a></h2>
+<p>持ち主がいなくなると片づくのは、メモリだけではない。開いたファイルは<a href="https://doc.rust-lang.org/std/fs/struct.File.html">持ち主がいなくなると閉じる</a>。第11章で使う<code>Mutex</code>では、鍵をかけたときに受け取る値が<a href="https://doc.rust-lang.org/std/sync/struct.MutexGuard.html">片づくと、鍵が開く</a>。借りたものを返す仕事は、どれも持ち主に任せてある。</p>
+<p>多くの言語では、返す指示を、使う人が書く。Pythonなら<code>with</code>、TypeScriptなら<code>try</code>と<code>finally</code>か、<a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-2.html">新しく加わった<code>using</code></a>である。書けば確実に片づくが、書き忘れても、プログラムは動いてしまう。Pythonの公式の説明も、<code>with</code>か<code>close</code>がないと、<a href="https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files">書き込んだ内容が最後まで保存されないことがある</a>と注意している。</p>
+<p>Rustでは、片づけ方を、型を作る人が1度だけ書く。リスト3-9の<code>Drop</code>が、その場所である。型を使う人は、何も書かないので、書き忘れることもない。</p>
+<p>片づけを持ち主に任せる考えは、<a href="https://doc.rust-lang.org/reference/influences.html">C++から受け継いだ</a>ものである。Rustは、そこに検査を足した。譲った後の変数を使うコードは、動く前に止まる。</p>
+<p>その代わり、いまの持ち主は誰なのかを、書く人が考えることになる。Rustは、覚えておく仕事を減らし、先に考える仕事を増やした。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>演習は、ここまで使った<code>rust_12_nights</code>ではなく、第0章で受け取った<code>book-code</code>の、<code>exercises</code>フォルダで解く。エディタで<code>exercises</code>フォルダを開き、<code>ch03</code>の<code>src/lib.rs</code>を表示する。</p>
+<pre class="tree">exercises
+└── ch03
+    ├── src
+    │   └── <b>lib.rs</b>    ここに答えを書く
+    └── tests         問題ごとのテスト。読むだけ
+        ├── ex1.rs
+        ├── ex2.rs
+        └── ex3.rs</pre>
+
+<p><code>lib.rs</code>には、問題ごとの関数が、中身のない形で置いてある。中の<code>todo!()</code>を消し、自分のコードに置き換えてみよう。<code>todo!()</code>は「まだ書いていない」という印で、実行するとプログラムが止まる。ほかの行は、変えなくてよい。</p>
+<p>答えを書いたら保存し、ターミナルで<code>exercises</code>フォルダに移ってから、問題に書いてある<code>cargo test</code>を実行する。最後に<code>test result: ok</code>と出れば、正解である。解き終わるまでは、<code>unused variable</code>(使っていない変数)という警告も出る。<code>todo!()</code>を置き換えると、ほとんどは消えるので、気にしなくてよい。</p>
+<p>3日目の分は、演習1と演習2である。演習3は、時間の余った日に解けばよい。</p>
+<div class="exercise">
+<h3 id="演習1基本-長いほうを返す"><a class="header" href="#演習1基本-長いほうを返す">演習1(基本) 長いほうを返す</a></h3>
+<p>2つの文字列を受け取り、長いほうを返す関数<code>longer</code>の中身を書いてみよう。同じ長さなら、1つ目を返す。</p>
+<p>長さは<code>len()</code>で比べる。<code>len()</code>が返すのは文字数ではなく、バイト数である。日本語の文字列では、この2つが一致しない。詳しくは第7章で説明する。</p>
+<pre><code class="language-bash">cargo test -p ch03 --test ex1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>関数を呼ばれた時点で、2つの文字列の持ち主は<code>longer</code>である。持ち主なので、好きなほうを呼び出し元へ譲れる。複製する必要はない。</p>
+<p>選ばなかったほうがどうなるかも、考えてみよう。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>if</code>と<code>else</code>、<code>len()</code>を使う。<code>len()</code>は値を借りて調べるので、呼んだ後も文字列を返せる。</p>
+<p>「同じ長さなら1つ目」という条件を、比較の記号で表せないだろうか。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">if /* 1つ目を返す条件 */ {
+    /* 返す値 */
+} else {
+    /* 返す値 */
+}</code></pre>
+<p><code>if</code>の結果を戻り値にするので、返す値の行末にセミコロンを付けない。</p>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2応用-余計なclone"><a class="header" href="#演習2応用-余計なclone">演習2(応用) 余計なclone</a></h3>
+<p>本の題名を受け取り、同じ題名のラベルを2枚返す関数<code>two_labels</code>がある。次のコードは正しく動くが、<code>clone</code>が1つ余計である。</p>
+<pre><code class="language-rust ignore">let front = title.clone();
+let back = title.clone();
+(front, back)</code></pre>
+<p>このコードを<code>todo!()</code>の代わりに書き、余計な<code>clone</code>を消してみよう。</p>
+<p>テストは、受け取った文字列の中身が、2枚のどちらかでそのまま使われているかも確かめる。<code>clone</code>を2つとも残したままでは、一部のテストが落ちる。</p>
+<pre><code class="language-bash">cargo test -p ch03 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>必要な文字列は2つである。関数が受け取った時点で、すでにいくつ持っているだろうか。足りない数が、必要な<code>clone</code>の回数になる。</p>
+<p>元の<code>title</code>が、関数の終わりでどうなるかも考えてみよう。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>clone</code>とムーブを、1回ずつ使う。</p>
+<p>ムーブした後の変数は、<code>clone</code>できない。順番に気をつける。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let front = /* 複製を作る */;
+(front, /* 残っている持ち主 */)</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3挑戦-片づく順番"><a class="header" href="#演習3挑戦-片づく順番">演習3(挑戦) 片づく順番</a></h3>
+<p><code>lib.rs</code>の<code>scene</code>関数は、名前の付いた品物を作り、一部をムーブする。品物は<code>Item</code>という型で、片づくときに自分の名前を記録する。</p>
+<ol>
+<li><code>scene</code>を読み、品物が片づく順番を予想する。予想を、<code>predicted_order</code>から<code>String::from("A B C")</code>の形で返してみよう。実行する前に、理由も言葉にしてみよう。</li>
+<li>受け取った3つの品物を、<code>b</code>、<code>a</code>、<code>c</code>の順に片づける関数<code>put_away</code>を書いてみよう。</li>
+</ol>
+<pre><code class="language-bash">cargo test -p ch03 --test ex3
+</code></pre>
+<p>片づく様子を表示するには、次のように実行する。</p>
+<pre><code class="language-bash">cargo test -p ch03 --test ex3 -- --nocapture --test-threads=1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p><code>scene</code>では、まず、それぞれの品物の最後の持ち主を書き出す。次に、その持ち主がいなくなる場所を探す。</p>
+<p><code>put_away</code>では、何もしないと、引数がどの順番で片づくかを考える。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>順番を決める規則は2つある。内側の波括弧の値は、その終わりで片づく。同じスコープの変数は、宣言した順の逆に片づく。ムーブした値では、新しい変数を宣言した位置で考える。</p>
+<p><code>put_away</code>では、<code>drop</code>関数を使う。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<p><code>scene</code>について、次の表を埋めてみよう。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>品物</th><th>最後の持ち主</th><th>片づく場所</th></tr>
+</thead>
+<tbody>
+<tr><td>A</td><td></td><td></td></tr>
+<tr><td>B</td><td></td><td></td></tr>
+<tr><td>C</td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>put_away</code>は、次の形になる。</p>
+<pre><code class="language-rust ignore">drop(/* 最初に片づける品物 */);
+drop(/* 次に片づける品物 */);
+// 残りの1つは、いつ片づくだろうか</code></pre>
+<p>残りの1つは、<code>drop</code>を書かなくてもテストが通る。ただし、使っていない引数があるという警告が残る。</p>
+</details>
+</div>
+
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li>値の持ち主は、同時に1人である。持ち主がいなくなると、値は片づく。</li>
+<li><code>String</code>などの値は、代入したり関数に渡したりするとムーブし、元の変数は使えなくなる。</li>
+<li>整数などの<code>Copy</code>の値は、写しが渡り、元の変数も使える。</li>
+<li>同じ内容の値が2つ必要なときは、<code>clone</code>で複製する。</li>
+<li>第1章の解放後の使用と二重解放を、そのままRustで書くと、ムーブした値を使うエラー(E0382)として、実行前に見つかる。</li>
+</ul>
+<p>次の第4章では、持ち主を替えずに値を使う、借用を学ぶ。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">4.1 What is Ownership?</a></p>
+<h3 id="参考資料"><a class="header" href="#参考資料">参考資料</a></h3>
+<ul>
+<li><a href="https://doc.rust-lang.org/reference/destructors.html">Rust Reference: Destructors</a>: 値が片づく順番の、詳しい規則</li>
+<li><a href="https://doc.rust-lang.org/std/marker/trait.Copy.html">標準ライブラリ: Copy</a>: <code>Copy</code>にできる型と、できない型</li>
+<li><a href="https://doc.rust-lang.org/std/clone/trait.Clone.html">標準ライブラリ: Clone</a>: 複製の仕組み</li>
+</ul>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>その指を見ていて、自分の手帳を思い出した。朝になっても、あれは消えない。わたしの物だからだろう。では、譲られた物ならどうか。</p>
+<p>そう話すと、記録係は街の困りごとを書いたノートを差し出した。</p>
+<p>「では、これをあなたに譲ります」</p>
+<p>鐘が鳴った。夜は、本棚も記録係も片づけて帰っていった。</p>
+<p>ノートだけが、わたしの手の中に残っていた。</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n03.svg" alt="夜の街。記録係の家に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n03.svg" alt="夜の街。記録係の家に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch02.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch04.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch02.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch04.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

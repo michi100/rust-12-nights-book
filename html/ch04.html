@@ -1,0 +1,708 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第4章 借用とスライス - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第4章-借用とスライス"><a class="header" href="#第4章-借用とスライス">第4章 借用とスライス</a></h1>
+<div class="opening">
+<p>譲られたノートを見せると、記録係は自分の字に目を丸くした。困りごとは細かく書いてあるのに、花屋のことはどこにもない。</p>
+<p>そのノートを資料室に貸すと、鍵の係が2人で読みはじめた。1人が「鍵が開かない」の1行を紙に写し、飛び出していった。設計図を直して戻ると、その写しに大きく「済」と書いた。</p>
+<p>ノートには、まだ「鍵が開かない」とある。</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch04/dawn.svg" alt="夜明けの資料室の机。電灯の下でノートが開かれ、鉛筆が書き込みをしている。右のページと、「済」と書いた写しの紙は、設計図の線だけになっている"><span class="img-wrapper"><img src="images/ch04/dawn.svg" alt="夜明けの資料室の机。電灯の下でノートが開かれ、鉛筆が書き込みをしている。右のページと、「済」と書いた写しの紙は、設計図の線だけになっている"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>資料室のノートは、何人で並んで読んでもよい。書き込めるのは1人だけで、ほかの人が読んでいる間は書けない。Rustは、これと同じ決まりをコードに求める。値を譲らずに使わせることを、借用と呼ぶ。読むための借用は、いくつあってもよい。書くための借用は、同時に1つだけである。</p>
+<p>前の章の終わりでは、夜が、本棚も記録係も片づけて帰っていった。昼の言葉に直すと、街の値を持っているのは、<code>main</code>の中の変数である。だから、<code>main</code>が終わると片づく。</p>
+<p>写しに「済」と書いても、ノートは元のままだった。第0章のリスト0-2でも、<code>clone</code>で作った複製だけが直り、元の値は変わらなかった。この章では、元の値を貸して、直してもらう。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li>値を譲らずに、読ませたり、書き換えさせたりできる。</li>
+<li>借用のエラー(E0499、E0502)を読み、誰と誰がぶつかっているかを言える。</li>
+<li><code>&amp;str</code>と<code>&amp;[T]</code>を引数に使い、値の一部を渡せる。</li>
+</ul>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章のコードも、<code>rust_12_nights</code>の<code>src/main.rs</code>に書く。リストごとに中身を全部消して書き直し、ターミナルで<code>~/rust_12_nights</code>に移って<code>cargo run</code>を実行する。演習の答えだけは、<code>book-code</code>の<code>exercises/ch04/src/lib.rs</code>に書く。</p>
+<h2 id="41-譲ると困るとき"><a class="header" href="#41-譲ると困るとき">4.1 譲ると困るとき</a></h2>
+<p>第3章では、関数に<code>String</code>を渡すと、持ち主が替わった。渡した後も使いたければ、返してもらうしかない。</p>
+<p class="cap"><b>リスト4-1</b>譲って、返してもらう<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn count(title: String) -&gt; (String, usize) {
+    let n = title.len();
+    (title, n)
+}
+
+fn main() {
+    let book = String::from("坊っちゃん");
+    let (book, n) = count(book);
+    println!("『{book}』は{n}バイト");
+}</code></pre>
+<pre><code class="language-text">『坊っちゃん』は15バイト
+</code></pre>
+<p><code>usize</code>は、長さや番号に使う、0以上の整数の型である。2つ目の<code>let (book, n)</code>は、第2章で見たシャドーイングである。前の<code>book</code>に代入し直したのではないので、<code>mut</code>は必要ない。</p>
+<p>このコードは正しいが、まわりくどい。長さを知りたいだけなのに、本を譲り、返してもらっている。資料室で読むために、ノートを買い取るようなものである。</p>
+<h2 id="42-読むための借用"><a class="header" href="#42-読むための借用">4.2 読むための借用</a></h2>
+<p>持ち主を替えずに値を使うことを、借用(borrow)と呼ぶ。値の前に<code>&amp;</code>を付けると、参照(reference)ができる。</p>
+<p class="cap"><b>リスト4-2</b>参照を渡す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn count(title: &amp;String) -&gt; usize {
+    title.len()
+}
+
+fn main() {
+    let book = String::from("坊っちゃん");
+    let n = count(&amp;book);
+    println!("『{book}』は{n}バイト");
+}</code></pre>
+<pre><code class="language-text">『坊っちゃん』は15バイト
+</code></pre>
+<p>呼ぶときは<code>&amp;book</code>を渡し、受け取る引数の型は<code>&amp;String</code>と書く。図4-1のとおり、<code>title</code>は<code>book</code>を指すが、持ち主ではない。<code>count</code>が終わって<code>title</code>がいなくなっても、文字列は片づかない。読んでいた人が帰っても、本は棚に残る。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch04/reference.svg" alt="bookが文字列の持ち主で、titleはbookを指しているが、片づける責任はない"><span class="img-wrapper"><img src="images/ch04/reference.svg" alt="bookが文字列の持ち主で、titleはbookを指しているが、片づける責任はない"></span></label></p>
+</div>
+
+<figcaption><b>図4-1</b>リスト4-2の、持ち主と参照</figcaption>
+</figure>
+<p>第1章のポインタと同じく、参照の正体は番地である。違うのは、<a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">参照が指す先には、必ず正しい値がある</a>とコンパイラが保証する点である。どうやって保証するのかが、この章の主題になる。</p>
+<h2 id="43-書くための借用"><a class="header" href="#43-書くための借用">4.3 書くための借用</a></h2>
+<p><code>&amp;</code>で借りた値は、読めるが、書き換えられない。書き換えたいときは、<code>&amp;mut</code>で借りる。</p>
+<p>ここで、第0章のリスト0-2に戻ろう。3棟の高さを3メートルずつ直すはずの関数<code>add_floor</code>は、<code>clone</code>でエラーを消すと、元の高さを直してくれなかった。リスト4-3では、渡し方を<code>&amp;mut</code>に変える。</p>
+<p class="cap"><b>リスト4-3</b>3棟の高さを、書き込みのために貸す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn add_floor(heights: &amp;mut Vec&lt;u32&gt;) {
+    for height in heights.iter_mut() {
+        *height += 3;
+    }
+}
+
+fn main() {
+    let mut heights = vec![12, 45, 30];
+    add_floor(&amp;mut heights);
+    println!("{heights:?}");
+}</code></pre>
+<pre><code class="language-text">[15, 48, 33]
+</code></pre>
+<p>高さが直った。12メートルと書いてあった建物は、15メートルになっている。第0章から、ここまで待ったかいがあった。</p>
+<ul>
+<li><code>Vec&lt;u32&gt;</code>は、<code>u32</code>が並んだ、長さを変えられる配列である。<code>vec![...]</code>で作る。</li>
+<li><code>&amp;mut heights</code>は、書き込みのために貸す。貸すには、元の変数にも<code>mut</code>を付ける。</li>
+<li><code>iter_mut()</code>は、要素を1つずつ、書き込める形で貸し出す。</li>
+<li><code>*height += 3;</code>の<code>*</code>は、参照の先にある値を表す。番地ではなく、中身に3を足す。</li>
+<li><code>{heights:?}</code>は、配列などの中身を、確認用の形で表示する。</li>
+</ul>
+<p>第0章のコードで何が起きていたかも、いまなら説明できる。図4-2の左のように、<code>clone</code>で作った複製を譲り、直ったのはその複製だった。複製は、関数の終わりで持ち主ごと片づいた。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch04/mystery.svg" alt="cloneでは複製だけが直り、&amp;mutでは元の高さが直る"><span class="img-wrapper"><img src="images/ch04/mystery.svg" alt="cloneでは複製だけが直り、&amp;mutでは元の高さが直る"></span></label></p>
+</div>
+
+<figcaption><b>図4-2</b>第0章のリスト0-2の答え。左は複製を譲った場合、右は貸した場合</figcaption>
+</figure>
+<p>コンパイラの助言は、どちらも間違ってはいなかった。エラーを消す方法としては、<code>clone</code>も正しい。やりたいことに合っているかを決めるのは、コードを読んだ人である。道を2つ教わっても、行き先まで決めてもらえるわけではない。</p>
+<p>値の渡し方は、これで3つになった。関数の型を見れば、渡した値がどうなるかを読み取れる。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>引数の型</th><th>渡した値はどうなるか</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Vec&lt;u32&gt;</code></td><td>譲る。呼び出し元では、もう使えない</td></tr>
+<tr><td><code>&amp;Vec&lt;u32&gt;</code></td><td>読まれる。変わらない</td></tr>
+<tr><td><code>&amp;mut Vec&lt;u32&gt;</code></td><td>書き換えられるかもしれない</td></tr>
+</tbody>
+</table>
+</div>
+<p>第1章の演習で、<code>void report(int *height);</code>という1行からは、誰が返すのかを判断できなかった。Rustでは、その答えが型に書いてある。</p>
+<h2 id="44-エラーe0499の読み方"><a class="header" href="#44-エラーe0499の読み方">4.4 エラーE0499の読み方</a></h2>
+<p>書くための借用を、同時に2つ作ってみる。1つのハンドルを、2人で握るのである。</p>
+<p class="cap"><b>リスト4-4</b>2人が同時に書こうとする<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn main() {
+    let mut heights = vec![12, 45, 30];
+    let first = &amp;mut heights;
+    let second = &amp;mut heights;
+    first.push(20);
+    second.push(60);
+    println!("{heights:?}");
+}</code></pre>
+<p class="cap wide"><b>出力4-1</b>書くための借用が重なったときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0499]: cannot borrow `heights` as mutable more than once at a time <b data-n="1"></b>
+ --&gt; src/main.rs:4:18
+  |
+3 |     let first = &amp;mut heights;
+  |                 ------------ first mutable borrow occurs here <b data-n="2"></b>
+4 |     let second = &amp;mut heights;
+  |                  ^^^^^^^^^^^^ second mutable borrow occurs here <b data-n="3"></b>
+5 |     first.push(20);
+  |     ----- first borrow later used here <b data-n="4"></b>
+
+For more information about this error, try `rustc --explain E0499`.</pre>
+
+<div class="steps">
+<ol>
+<li><code>heights</code>を、書くために同時に2回借りることはできない。</li>
+<li>1人目が、3行目で借りた。</li>
+<li>2人目が、4行目で借りようとした。</li>
+<li>1人目は、5行目でまだ使っている。だから、4行目の時点では借りたままである。</li>
+</ol>
+</div>
+
+<p><code>first</code>と<code>second</code>、<code>later used here</code>が、ぶつかっている2人と、その理由を示している。<a href="https://doc.rust-lang.org/error_codes/E0499.html">E0499</a>を直すには、1人目が使い終わってから、2人目が借りればよい。<code>second</code>を作る行と、<code>first.push(20);</code>の行を入れ替えると、コンパイルが通る。</p>
+<p>Rustの借用の規則は、次の2つである。</p>
+<ol>
+<li>同時に存在できるのは、読むための借用がいくつでも、または、書くための借用が1つだけ。</li>
+<li>参照が指す値は、参照を使う間、なくなってはならない。</li>
+</ol>
+<p>図4-3に、1つ目の規則を示す。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch04/rules.svg" alt="読む人は何人でもよく、書く人は1人だけ。混ざるとE0502、書く人が2人だとE0499になる"><span class="img-wrapper"><img src="images/ch04/rules.svg" alt="読む人は何人でもよく、書く人は1人だけ。混ざるとE0502、書く人が2人だとE0499になる"></span></label></p>
+</div>
+
+<figcaption><b>図4-3</b>同時に存在できる借用と、できない借用</figcaption>
+</figure>
+<p>第1章のデータ競合は、2つのスレッドが同じ場所に書くことで起きた。書く人を1人に限るこの規則は、<a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references">データ競合をコンパイル時に防ぐ</a>役目も持つ。</p>
+<p>資料室のたとえには、当てはまらない点がある。資料室では、係の人が見回って注意する。Rustで見回るのはコンパイラで、仕事はプログラムが動く前に終わっている。実行中に、順番を待つことはない。誰かが書き終わるまで実行中に待つ仕組みは、別にあり、第11章で説明する。</p>
+<h2 id="45-借用が続く範囲"><a class="header" href="#45-借用が続く範囲">4.5 借用が続く範囲</a></h2>
+<p>借用は、いつ終わるのだろうか。波括弧の終わりではない。参照を<a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html#mutable-references">最後に使ったところで終わる</a>。ただし、第11章で使う<code>Mutex</code>から受け取る値のように、片づくときに決まった仕事をするものは、片づくまで借りたままになる。</p>
+<p class="cap"><b>リスト4-5</b>読み終わってから書く<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let mut heights = vec![12, 45, 30];
+    let first = &amp;heights[0];
+    println!("{first}");
+    heights.push(60);
+    println!("{heights:?}");
+}</code></pre>
+<pre><code class="language-text">12
+[12, 45, 30, 60]
+</code></pre>
+<p><code>push</code>は、<code>Vec</code>の最後に値を足す。書き込みなので、<code>heights</code>を<code>&amp;mut</code>で借りる。それでもエラーにならないのは、図4-4のように、<code>first</code>の借用が前の行で終わっているためである。読み終えた人は、もう席を立っている。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch04/range.svg" alt="firstの借用はprintlnの行で終わり、pushの行では誰も借りていない"><span class="img-wrapper"><img src="images/ch04/range.svg" alt="firstの借用はprintlnの行で終わり、pushの行では誰も借りていない"></span></label></p>
+</div>
+
+<figcaption><b>図4-4</b>リスト4-5で、借用が続く範囲</figcaption>
+</figure>
+<p>借用のエラーを直すとき、まず、借りた値を使い終わる行を、前に動かせないかを考える。借用は、最後に使った行で終わるからである。</p>
+<h2 id="46-pushと参照"><a class="header" href="#46-pushと参照">4.6 pushと参照</a></h2>
+<p>では、<code>first</code>を使う行を、<code>push</code>の後に動かすとどうなるか。</p>
+<p class="cap"><b>リスト4-6</b>要素を参照したまま、値を足す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn main() {
+    let mut heights = vec![12, 45, 30];
+    let first = &amp;heights[0];
+    heights.push(60);
+    println!("最初の建物: {first}メートル");
+}</code></pre>
+<p class="cap wide"><b>出力4-2</b>読む人と書く人が重なったときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0502]: cannot borrow `heights` as mutable because it is also borrowed as immutable
+ --&gt; src/main.rs:4:5
+  |
+3 |     let first = &amp;heights[0];
+  |                  ------- immutable borrow occurs here <b data-n="1"></b>
+4 |     heights.push(60);
+  |     ^^^^^^^^^^^^^^^^ mutable borrow occurs here <b data-n="2"></b>
+5 |     println!("最初の建物: {first}メートル");
+  |                            ----- immutable borrow later used here <b data-n="3"></b>
+
+For more information about this error, try `rustc --explain E0502`.</pre>
+
+<div class="steps">
+<ol>
+<li>3行目で、読むために借りた。</li>
+<li>4行目で、書くために借りようとした。</li>
+<li>5行目で、読むための借用をまだ使っている。</li>
+</ol>
+</div>
+
+<p><a href="https://doc.rust-lang.org/error_codes/E0502.html">E0502</a>は、読む人と書く人が重なったというエラーである。</p>
+<p>最後に60を足しても、先頭の12は変わらないはずである。なぜ、これが禁止されるのだろうか。</p>
+<p><code>Vec</code>は、ヒープに続きの場所を借りて、値を並べている。<a href="https://doc.rust-lang.org/std/vec/struct.Vec.html#capacity-and-reallocation">場所が足りなくなると、もっと広い場所を借り直し、中身を引っ越す</a>。元の場所は返される。図4-5のように、<code>first</code>が古い番地を指したままなら、返した場所を読むことになる。</p>
+<figure class="moving">
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch04/push.svg" alt="pushで中身が広い場所へ移り、firstは返した場所を指したままになる"><span class="img-wrapper"><img src="images/ch04/push.svg" alt="pushで中身が広い場所へ移り、firstは返した場所を指したままになる"></span></label></p>
+</div>
+
+<figcaption><b>図4-5</b>pushで引っ越しが起きた場合。実際のRustでは、コンパイルで止まるので起こらない</figcaption>
+</figure>
+<p>これは、第1章で見た解放後の使用と、同じ形の事故である。<code>free</code>はどこにも書いていないのに、<code>push</code>の中で場所が返されてしまう。前の住所に手紙を出し続けるようなもので、読むのは別の人である。人が目で見つけるのは難しい。</p>
+<p>コンパイラは、引っ越しが起きるかどうかを予想しているのではない。<code>push</code>が、書くために<code>heights</code>を借りることだけを見ている。読むための借用と重なれば、場所に余裕があって引っ越しが起きないときでも止める。「たぶん大丈夫」では、門は開かない。</p>
+<h2 id="47-スライス"><a class="header" href="#47-スライス">4.7 スライス</a></h2>
+<p>値の全体ではなく、一部を借りたいことがある。連続した一部分への参照を、スライス(slice)と呼ぶ。</p>
+<p class="cap"><b>リスト4-7</b>配列の一部を借りる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn total(heights: &amp;[u32]) -&gt; u32 {
+    let mut sum = 0;
+    for height in heights {
+        sum += *height;
+    }
+    sum
+}
+
+fn main() {
+    let heights = vec![12, 45, 30, 60, 21];
+    println!("{}", total(&amp;heights[1..3]));
+    println!("{}", total(&amp;heights));
+}</code></pre>
+<pre><code class="language-text">75
+168
+</code></pre>
+<p>借りたものを<code>for</code>で回すと、値ではなく、要素への参照が順に出てくる。足したいのは中身なので、<code>*height</code>と書く。</p>
+<p><code>&amp;heights[1..3]</code>は、1番から、3番の手前までを借りる。番号は0から数えるので、45と30である。型は<code>&amp;[u32]</code>と書く。図4-6のように、スライスは<a href="https://doc.rust-lang.org/book/ch04-03-slices.html">始まりの番地と、長さ</a>を持つ。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch04/slice.svg" alt="スライスは、1番の要素の番地と、長さ2を持つ"><span class="img-wrapper"><img src="images/ch04/slice.svg" alt="スライスは、1番の要素の番地と、長さ2を持つ"></span></label></p>
+</div>
+
+<figcaption><b>図4-6</b>スライスが指す範囲</figcaption>
+</figure>
+<p>2回目の呼び出しのように、<code>&amp;heights</code>と書けば、<code>Vec</code>の全体もスライスとして渡せる。配列も同じように渡せる。だから、読むだけの引数は、<code>&amp;Vec&lt;u32&gt;</code>よりも<code>&amp;[u32]</code>にしておくと、使える場面が広い。ピザを1枚丸ごとしか受け取らない人より、1切れでも受け取る人のほうが、誘いやすい。</p>
+<h3 id="文字列のスライス"><a class="header" href="#文字列のスライス">文字列のスライス</a></h3>
+<p>文字列のスライスが、第2章から使ってきた<code>&amp;str</code>である。</p>
+<p class="cap"><b>リスト4-8</b>文字列の一部を借りる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn show(name: &amp;str) {
+    println!("[{name}]");
+}
+
+fn main() {
+    let name = String::from("city hall");
+    show(&amp;name[0..4]);
+    show(&amp;name[5..]);
+    show(&amp;name);
+    show("library");
+}</code></pre>
+<pre><code class="language-text">[city]
+[hall]
+[city hall]
+[library]
+</code></pre>
+<p><code>5..</code>は「5番から最後まで」、<code>..4</code>と書けば「最初から4番の手前まで」である。<code>"library"</code>のように、コードに直接書いた文字列も<code>&amp;str</code>である。<code>show(&amp;name)</code>で渡しているのは<code>&amp;String</code>だが、<code>&amp;str</code>を求める関数に渡すと、<a href="https://doc.rust-lang.org/book/ch15-02-deref.html#using-deref-coercion-in-functions-and-methods">自動で<code>&amp;str</code>になる</a>。だから、文字列を読むだけの引数は、<code>&amp;String</code>よりも<code>&amp;str</code>にしておくと、どちらも受け取れる。</p>
+<aside class="note">
+<p>文字列の番号は、文字数ではなくバイトで数える。日本語の文字の途中を指すと、<a href="https://doc.rust-lang.org/book/ch08-02-strings.html#slicing-strings">プログラムはその場で止まる</a>。詳しくは第7章で説明する。</p>
+</aside>
+<p>文字列の中を探すときは、<code>char_indices()</code>を使うと安全に位置を得られる。文字と、その文字が始まる位置を、組にして順に返す。</p>
+<p class="cap"><b>リスト4-9</b>文字と位置を順に取り出す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    for (i, c) in "駅前A館".char_indices() {
+        println!("{i}: {c}");
+    }
+}</code></pre>
+<pre><code class="language-text">0: 駅
+3: 前
+6: A
+7: 館
+</code></pre>
+<p>漢字1文字が3バイトなので、番号が3ずつ進んでいる。</p>
+<h2 id="48-参照を返す"><a class="header" href="#48-参照を返す">4.8 参照を返す</a></h2>
+<p>借用の2つ目の規則は、「参照が指す値は、参照を使う間、なくなってはならない」だった。これを破ってみる。</p>
+<p class="cap"><b>リスト4-10</b>関数の中で作った値への参照を返す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn make_name() -&gt; &amp;String {
+    let name = String::from("駅前ビル");
+    &amp;name
+}
+
+fn main() {
+    println!("{}", make_name());
+}</code></pre>
+<p class="cap wide"><b>出力4-3</b>借りる元がないときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0106]: missing lifetime specifier <b data-n="1"></b>
+ --&gt; src/main.rs:1:19
+  |
+1 | fn make_name() -&gt; &amp;String {
+  |                   ^ expected named lifetime parameter
+  |
+  = help: this function's return type contains a borrowed value, but there is no value for it to be borrowed from <b data-n="2"></b>
+help: consider using the `'static` lifetime, but this is uncommon unless you're returning a borrowed value from a `const` or a `static`
+  |
+1 | fn make_name() -&gt; &amp;'static String {
+  |                    +++++++
+help: instead, you are more likely to want to return an owned value <b data-n="3"></b>
+  |
+1 - fn make_name() -&gt; &amp;String {
+1 + fn make_name() -&gt; String {
+  |
+
+For more information about this error, try `rustc --explain E0106`.</pre>
+
+<div class="steps">
+<ol>
+<li>ライフタイムの指定がない。ライフタイム(lifetime)は、参照が使える期間のことで、第10章で説明する。</li>
+<li>戻り値は借りた値だと書いてあるのに、借りる元になる値が、引数に1つもない。</li>
+<li>直し方の候補。参照ではなく、値そのものを返す。</li>
+</ol>
+</div>
+
+<p><code>name</code>は、<code>make_name</code>の終わりで片づく。その参照を返せば、呼び出し元が受け取るのは、片づいた後の場所を指す参照である。閉店した店の割引券を、渡すようなものである。直し方は、3番の助言が合っている。戻り値を<code>String</code>にして、<code>name</code>をそのまま返せば、持ち主ごと呼び出し元へ移る。</p>
+<p>1つ上の<code>help</code>は、<code>&amp;'static String</code>を勧めている。文字を足せば消えそうに見えるが、この場合は合わない。<a href="https://doc.rust-lang.org/error_codes/E0106.html">E0106</a>では、「何から借りた参照なのか」を先に考える。</p>
+<p>引数から借りたものなら、参照を返せる。</p>
+<p class="cap"><b>リスト4-11</b>引数の一部を返す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn without_last(heights: &amp;[u32]) -&gt; &amp;[u32] {
+    &amp;heights[..heights.len() - 1]
+}
+
+fn main() {
+    let heights = [12, 45, 30];
+    println!("{:?}", without_last(&amp;heights));
+}</code></pre>
+<pre><code class="language-text">[12, 45]
+</code></pre>
+<p>戻り値は、引数<code>heights</code>の一部である。呼び出し元が元の配列を持っている間は、指す先がなくならない。なお、この関数は空のスライスを渡すと止まる。空の場合の扱い方は、第5章で学ぶ。</p>
+<section class="column">
+<h2 id="書き換えるのは一度に1人だけ"><a class="header" href="#書き換えるのは一度に1人だけ">書き換えるのは、一度に1人だけ</a></h2>
+<p>何人もが同じ値を使っていても、みんなが読むだけなら事故は起きない。書き換える人がいても、ほかに誰も使っていなければ、困る人はいない。事故が起きるのは、この2つが重なったときである。そこでRustは、「何人でも読める」と「1人だけが書ける」のどちらかしか許さない。</p>
+<p>重なって困るのは、スレッドが2つあるときだけではない。Pythonの公式の説明は、<a href="https://docs.python.org/3/tutorial/controlflow.html#for-statements">並びを順に取り出しながら、同じ並びを書き換えるコードは、正しく書くのが難しい</a>と注意している。TypeScriptの配列でも事情は同じで、<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array#mutating_initial_array_in_iterative_methods">途中で書き換えるのは避けるよう勧められている</a>。どちらも、間違えたまま動いてしまう。Rustでは、<code>for</code>で借りている間に書き換えると、コンパイルで止まる。</p>
+<p>この決まりは、厳しすぎることもある。人が見れば安全なコードでも、コンパイラが確かめられなければ止まる。たとえば、<a href="https://doc.rust-lang.org/nomicon/borrow-splitting.html">配列の1番目と2番目を別々に借りて書き換えるコード</a>は通らない。そのために標準ライブラリには、並びを重ならない2つに分けて貸す<a href="https://doc.rust-lang.org/std/primitive.slice.html#method.split_at_mut"><code>split_at_mut</code></a>がある。</p>
+<p>窮屈な分、確かなことが1つ手に入る。<code>&amp;mut</code>で借りている間、その値を見ている人は、ほかに誰もいない。変えてよいかどうかを、コードの隅々まで確かめて回らなくて済む。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>演習は、<code>exercises/ch04/src/lib.rs</code>に書く。テストは、ターミナルで<code>exercises</code>フォルダに移って実行する。</p>
+<p>4日目の分は、演習1と演習2である。演習3は、時間の余った日に解けばよい。</p>
+<div class="exercise">
+<h3 id="演習1基本-その場で2倍にする"><a class="header" href="#演習1基本-その場で2倍にする">演習1(基本) その場で2倍にする</a></h3>
+<p>整数のスライスを受け取り、中身をその場で2倍にする関数<code>double_all</code>を書いてみよう。戻り値はない。</p>
+<pre><code class="language-bash">cargo test -p ch04 --test ex1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>3棟の高さを直したリスト4-3と、よく似た形になる。引数が、すでに書き込みのための借用になっていることを確かめる。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>iter_mut()</code>で要素を1つずつ借り、<code>*</code>で中身を書き換える。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">for value in /* 書き込める形で順に取り出す */ {
+    /* valueの指す先を2倍にする */
+}</code></pre>
+<p><code>*</code>を付け忘れると、どんなエラーが出るだろうか。</p>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2応用-譲らせない関数にする"><a class="header" href="#演習2応用-譲らせない関数にする">演習2(応用) 譲らせない関数にする</a></h3>
+<p>次の関数は、名前と高さから<code>駅前ビル(45m)</code>という文字列を作る。</p>
+<pre><code class="language-rust ignore">pub fn label(name: String, height: u32) -&gt; String {
+    let mut text = name;
+    text.push_str(&amp;format!("({height}m)"));
+    text
+}</code></pre>
+<p><code>push_str</code>は、<code>String</code>の後ろに文字列を書き足す。動くが、呼び出し元は名前を譲ることになり、同じ名前を続けて使えない。<code>lib.rs</code>では、引数の型を<code>&amp;str</code>に変えてある。この型に合わせて、中身を書いてみよう。</p>
+<pre><code class="language-bash">cargo test -p ch04 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>まず、上の中身をそのまま写して、エラーを読んでみよう。借りた文字列に、書き足すことはできるだろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>新しい文字列を作って返す。第3章で使った<code>format!</code>が役に立つ。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">format!("/* 名前と高さを入れる形 */")</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3挑戦-最初の単語"><a class="header" href="#演習3挑戦-最初の単語">演習3(挑戦) 最初の単語</a></h3>
+<p>文字列を受け取り、最初の半角空白より前の部分を返す関数<code>first_word</code>を書いてみよう。空白がなければ、全体を返す。新しい文字列を作らず、元の文字列の一部を返す。</p>
+<pre><code class="language-bash">cargo test -p ch04 --test ex3
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>空白の位置が分かれば、そこまでのスライスを作れる。見つからないまま最後まで進んだら、何を返せばよいだろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>リスト4-9の<code>char_indices()</code>で、文字と位置を順に調べる。<code>char</code>の値は<code>' '</code>のように、一重の引用符で書く。途中で返すには<code>return</code>を使う。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">for (i, c) in text.char_indices() {
+    if /* 空白なら */ {
+        return /* 最初からiの手前まで */;
+    }
+}
+/* 見つからなかったとき */</code></pre>
+</details>
+</div>
+
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li><code>&amp;</code>は読むための借用、<code>&amp;mut</code>は書くための借用である。どちらも、持ち主は替わらない。</li>
+<li>同時に存在できるのは、読む人が何人でも、または書く人が1人である。</li>
+<li>借用は、参照を最後に使ったところで終わる。</li>
+<li>一部を借りるには、<code>&amp;[T]</code>や<code>&amp;str</code>のスライスを使う。</li>
+</ul>
+<p>値を譲らずに、読ませることも、直させることもできるようになった。次の第5章では、建物の名前や高さをひとまとめにして、自分の型を作る。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">4.2 References and Borrowing</a>、<a href="https://doc.rust-lang.org/book/ch04-03-slices.html">4.3 The Slice Type</a></p>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>記録係がノートにも「済」と書こうとすると、もう1人の鍵の係が手で押さえた。</p>
+<p>「待ってください。そこ、まだ読んでいるんです」</p>
+<p>記録係はペンを持ったまま、わたしの隣に座った。</p>
+<p>「待つあいだ、花屋の話をしてもいいですか」</p>
+<p>ゆっくり読んでほしい、とわたしは思った。</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n04.svg" alt="夜の街。資料室に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n04.svg" alt="夜の街。資料室に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch03.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch05.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch03.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch05.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

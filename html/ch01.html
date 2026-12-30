@@ -1,0 +1,837 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第1章 Cで事故を起こす - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第1章-cで事故を起こす"><a class="header" href="#第1章-cで事故を起こす">第1章 Cで事故を起こす</a></h1>
+<div class="opening">
+<p>次の日は、乗り換えの駅がある古い街で過ごした。赤いかばんと傘を駅の23番のロッカーに預けると、暗証番号を印刷した紙が出てきた。</p>
+<p>夕方、かばんだけ取り出して、傘を忘れた。引き返して同じ暗証番号を押すと、扉はあっさり開いた。</p>
+<p>中に、知らない人の赤いかばんがあった。</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch01/dawn.svg" alt="夜明けのロッカー。23番の扉が開き、中に赤いかばんがある。24番から右は、設計図の線だけになっている"><span class="img-wrapper"><img src="images/ch01/dawn.svg" alt="夜明けのロッカー。23番の扉が開き、中に赤いかばんがある。24番から右は、設計図の線だけになっている"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>夜の物語が終わると、昼の解説が始まる。物語に出てきた古い街は、C言語である。</p>
+<p>C言語のメモリは、あの23番のロッカーに似ている。使い終わって荷物を出した後も、古い紙が手元に残っていれば、扉は開いてしまう。ただし、C言語の場合は故障ではない。開くのを止める仕組みが、初めから言語の中にないのである。この章では、わざと開けてみる。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li>番地、ポインタ、スタック、ヒープの関係を、図にして説明できる。</li>
+<li>解放後の使用、二重解放、データ競合が、何をしたときに起きるかを言える。</li>
+<li>Rustのエラーが、どの事故を止めているのかを言える。</li>
+</ul>
+<p>Cを書けるようになる必要はない。例を読むのに必要な文法は、出てきたところで説明する。</p>
+<h2 id="コードを動かす場所"><a class="header" href="#コードを動かす場所">コードを動かす場所</a></h2>
+<p>この章のコードは、自分で書かなくてよい。第0章で受け取った<code>book-code</code>フォルダに、そのまま動くものを置いてある。第0章で作った<code>rust_12_nights</code>は、第2章から使う。</p>
+<pre class="tree">book-code
+├── c-code
+│   └── <b>ch01</b>       Cのコード。1.7節まで、ここで動かす
+├── broken
+│   └── ch01       Rustのコード。1.8節と演習2で使う
+└── solutions
+    └── ch01.md    演習の解答。解き終わるまで開かない</pre>
+
+<div class="steps">
+<ol>
+<li>ターミナルで<code>cd ~/book-code/c-code/ch01</code>を実行する。1.7節までは、ずっとこのフォルダで進める。</li>
+<li>リストの題の右に、ファイルの名前がある。リストを読み、下に書いてあるコマンドを実行する。</li>
+<li>表示を、本書の結果と見比べる。この章では、本書と違う結果になることもある。理由は1.6節で説明する。</li>
+</ol>
+</div>
+
+<h2 id="11-番地とポインタ"><a class="header" href="#11-番地とポインタ">1.1 番地とポインタ</a></h2>
+<p>プログラムが使う値は、メモリに置かれる。メモリは、番地の付いた棚が長く並んだものと考えてよい。値を置いた場所は、番地で表せる。番地はあるが、表札はない街である。</p>
+<p>PythonやTypeScriptでは、番地を意識することは少ない。Cでは、番地そのものを値として扱う。</p>
+<p class="cap"><b>リスト1-1</b>変数の番地と中身を表示する<span class="do">address.c</span></p>
+
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int floors = 15;
+    int *p = &amp;floors;
+
+    printf("番地: %p\n", (void *)p);
+    printf("中身: %d\n", *p);
+    return 0;
+}
+</code></pre>
+<p>初めて見る書き方を、順に説明する。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>書き方</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>#include &lt;stdio.h&gt;</code></td><td><code>printf</code>などの、表示に使う関数を読み込む</td></tr>
+<tr><td><code>int main(void)</code></td><td>プログラムはここから始まる。<code>int</code>は整数の型である</td></tr>
+<tr><td><code>int floors = 15;</code></td><td>整数の変数<code>floors</code>を作り、15を入れる</td></tr>
+<tr><td><code>int *p</code></td><td>整数が置かれた番地を入れる変数<code>p</code>を作る</td></tr>
+<tr><td><code>&amp;floors</code></td><td><code>floors</code>が置かれた番地</td></tr>
+<tr><td><code>*p</code></td><td><code>p</code>が指す番地にある中身</td></tr>
+<tr><td><code>printf</code></td><td>文字を表示する。<code>%d</code>の場所に整数、<code>%p</code>の場所に番地が入る</td></tr>
+<tr><td><code>(void *)p</code></td><td><code>p</code>を、<code>%p</code>で表示するための決まった書き方</td></tr>
+<tr><td><code>return 0;</code></td><td>正常に終わったことを、呼び出し元に知らせる</td></tr>
+</tbody>
+</table>
+</div>
+<p>次の2行で、コンパイルして動かす。<code>cc</code>は、Cのコードをコンパイルして、実行ファイルを作る。<code>-o</code>の後に、できる実行ファイルの名前を書く。</p>
+<pre><code class="language-bash">cc address.c -o address
+./address
+</code></pre>
+<pre><code class="language-text">番地: 0x16dabe288
+中身: 15
+</code></pre>
+<p>番地は16進数で表示される。値は環境によって変わり、同じパソコンでも、動かすたびに変わることがある。定住する気は、あまりないらしい。</p>
+<p><code>p</code>のように、番地を入れる変数をポインタ(pointer)と呼ぶ。ロッカーの話では、暗証番号を印刷した紙に当たる。図1-1のとおり、<code>p</code>が持っているのは15ではなく、15が置かれた場所の番地である。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch01/address.svg" alt="pの中身は1004で、floorsの置かれた番地を表す"><span class="img-wrapper"><img src="images/ch01/address.svg" alt="pの中身は1004で、floorsの置かれた番地を表す"></span></label></p>
+</div>
+
+<figcaption><b>図1-1</b>変数floorsと、その番地を持つポインタp。番地は短い数に置き換えた</figcaption>
+</figure>
+<h2 id="12-スタックとヒープ"><a class="header" href="#12-スタックとヒープ">1.2 スタックとヒープ</a></h2>
+<p>プログラムが使うメモリには、使い方の違う2つの領域がある。<a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#the-stack-and-the-heap">スタック(stack)とヒープ(heap)</a>である。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>スタック</th><th>ヒープ</th></tr>
+</thead>
+<tbody>
+<tr><td>主に置くもの</td><td>関数の中で作った変数</td><td>関数が終わっても残したい値、実行するまで大きさが決まらない値</td></tr>
+<tr><td>借り方</td><td>関数が呼ばれると、自動で用意される</td><td><code>malloc</code>で頼む</td></tr>
+<tr><td>返し方</td><td>関数が終わると、自動でなくなる</td><td><code>free</code>で返す</td></tr>
+</tbody>
+</table>
+</div>
+<p>リスト1-2では、<code>build</code>関数の中でヒープを借り、その番地を<code>main</code>に返す。</p>
+<aside class="note">
+<p><code>malloc</code>は、場所を借りられないと<a href="https://en.cppreference.com/w/c/memory/malloc">ヌルポインタという特別な値を返す</a>。実際の開発では確かめる必要がある。この章では、例を短くするために省く。</p>
+</aside>
+<p class="cap"><b>リスト1-2</b>ヒープを借りて、返す<span class="do">heap.c</span></p>
+
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int *build(int meters) {
+    int *height = malloc(sizeof(int));
+    *height = meters;
+    return height;
+}
+
+int main(void) {
+    int *tower = build(45);
+    printf("高さ: %d\n", *tower);
+    free(tower);
+    return 0;
+}
+</code></pre>
+<ul>
+<li><code>malloc(sizeof(int))</code>は、整数1個が入る大きさの場所をヒープに借り、その番地を返す。<code>sizeof(int)</code>は、整数1個の大きさである。</li>
+<li><code>*height = meters;</code>は、<code>height</code>が指す場所に値を書き込む。</li>
+<li><code>free(tower);</code>は、<code>tower</code>が指す場所を返す。</li>
+<li><code>#include &lt;stdlib.h&gt;</code>は、<code>malloc</code>と<code>free</code>を使うために書く。</li>
+</ul>
+<pre><code class="language-bash">cc heap.c -o heap
+./heap
+</code></pre>
+<pre><code class="language-text">高さ: 45
+</code></pre>
+<p><code>build</code>が終わると、変数<code>height</code>はなくなる。しかし、ヒープに置いた45は残る。図1-2のとおり、番地を受け取った<code>tower</code>から、その45を読める。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch01/stack-heap.svg" alt="buildの変数heightはなくなるが、ヒープの45は残り、towerから指される"><span class="img-wrapper"><img src="images/ch01/stack-heap.svg" alt="buildの変数heightはなくなるが、ヒープの45は残り、towerから指される"></span></label></p>
+</div>
+
+<figcaption><b>図1-2</b>リスト1-2のメモリ。buildが終わっても、ヒープの45は残る</figcaption>
+</figure>
+<p>ヒープの場所は、自動ではなくならない。使い終わったら、プログラマーが<code>free</code>で1回だけ返す。Cのコンパイラは、この約束が守られているかを確かめてはくれない。信頼されている、とも言える。ここから、この約束を破る事故を2つと、同時に動く処理の事故を1つ、起こしてみる。</p>
+<h2 id="13-解放後の使用"><a class="header" href="#13-解放後の使用">1.3 解放後の使用</a></h2>
+<p>1つ目は、返した後の場所を使う事故である。解放後の使用(use after free)と呼ばれる。</p>
+<p class="cap"><b>リスト1-3</b>返した場所を読む<span class="do">use_after_free.c</span></p>
+
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *tower = malloc(sizeof(int));
+    *tower = 45;
+    printf("返す前: %d\n", *tower);
+
+    free(tower);
+    printf("返した後: %d\n", *tower);
+    return 0;
+}
+</code></pre>
+<p>動かす前に、2行目に何が表示されるかを予想してみよう。エラーで止まるだろうか。45だろうか。</p>
+<pre><code class="language-bash">cc use_after_free.c -o use_after_free
+./use_after_free
+</code></pre>
+<p>次は、本書の執筆に使ったmacOSでの結果である。</p>
+<pre><code class="language-text">返す前: 45
+返した後: 4
+</code></pre>
+<p>エラーは出ず、プログラムは正常に終わった。高さ45メートルの建物が、4メートルになっている。4という値は、コードのどこにも書いていない。環境が違えば、別の数になることもある。残りの41メートルは、どこへ行ったのだろう。</p>
+<p><code>free</code>は、場所を返す。しかし、<code>tower</code>に入っている番地は消えない。使い終わったロッカーの紙が、ポケットに残っているのと同じである。</p>
+<p>返した場所は、別の用途に使い回されることがある。リスト1-4では、返した後で、別の値のために場所を借りる。</p>
+<p class="cap"><b>リスト1-4</b>返した場所が使い回される<span class="do">reuse.c</span></p>
+
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *tower = malloc(sizeof(int));
+    *tower = 45;
+    free(tower);
+
+    int *shop = malloc(sizeof(int));
+    *shop = 12;
+    printf("towerの高さ: %d\n", *tower);
+
+    free(shop);
+    return 0;
+}
+</code></pre>
+<pre><code class="language-bash">cc reuse.c -o reuse
+./reuse
+</code></pre>
+<pre><code class="language-text">towerの高さ: 12
+</code></pre>
+<p><code>tower</code>に12を入れたことは、一度もない。図1-3のように、<code>shop</code>のために借りた場所が、<code>tower</code>の指す場所と同じだったのである。使い終わったはずの23番に、知らない人のかばんが入っていたのと同じである。</p>
+<figure class="moving">
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch01/reuse.svg" alt="towerが返した場所をshopが借り、両方が同じ12を指す"><span class="img-wrapper"><img src="images/ch01/reuse.svg" alt="towerが返した場所をshopが借り、両方が同じ12を指す"></span></label></p>
+</div>
+
+<figcaption><b>図1-3</b>リスト1-4で、返した場所が使い回されるようす</figcaption>
+</figure>
+<p>もし、ここで<code>*tower = 48;</code>と書き込めば、<code>shop</code>の値が変わることがある。間違えたのは<code>tower</code>の行なのに、おかしくなるのは<code>shop</code>の値である。原因と症状が離れるので、探すのが難しい。</p>
+<h2 id="14-二重解放"><a class="header" href="#14-二重解放">1.4 二重解放</a></h2>
+<p>2つ目は、同じ場所を2回返す事故である。二重解放(double free)と呼ばれる。</p>
+<p class="cap"><b>リスト1-5</b>同じ場所を2回返す<span class="do">double_free.c</span></p>
+
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void) {
+    int *tower = malloc(sizeof(int));
+    *tower = 45;
+
+    free(tower);
+    printf("1回目を返した\n");
+    free(tower);
+    printf("2回目を返した\n");
+    return 0;
+}
+</code></pre>
+<p>今度も、どこまで表示されるかを予想してから動かしてみよう。</p>
+<pre><code class="language-bash">cc double_free.c -o double_free
+./double_free
+</code></pre>
+<pre><code class="language-text">1回目を返した
+zsh: trace trap  ./double_free
+</code></pre>
+<p>2回目の<code>free</code>で、プログラムが異常終了した。最後の行は、プログラムではなく、シェルが表示したものである。文面は、OSやシェルによって変わる。</p>
+<p>止まったのは、幸運なほうである。1回目と2回目の間に、別の誰かが同じ場所を借りていたら、2回目の<code>free</code>は、使っている最中の場所を取り上げてしまうかもしれない。</p>
+<p>ロッカーのたとえは、ここで少し苦しくなる。実際のロッカーなら、空の場所をもう一度空にしようとしても、何も起きない。2回目の<code>free</code>は、そうはいかない。</p>
+<h2 id="15-データ競合"><a class="header" href="#15-データ競合">1.5 データ競合</a></h2>
+<p>3つ目は、同時に動く処理が、同じ場所を取り合う事故である。</p>
+<p>1つのプログラムの中で、同時に進む処理の流れをスレッド(thread)と呼ぶ。リスト1-6では、2つのスレッドが、同じ<code>counter</code>を100万回ずつ増やす。</p>
+<p class="cap"><b>リスト1-6</b>2つのスレッドで数える<span class="do">data_race.c</span></p>
+
+<pre><code class="language-c">#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+int counter = 0;
+
+void *count(void *arg) {
+    for (int i = 0; i &lt; 1000000; i++) {
+        counter++;
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a, b;
+    pthread_create(&amp;a, NULL, count, NULL);
+    pthread_create(&amp;b, NULL, count, NULL);
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("合計: %d\n", counter);
+    return 0;
+}
+</code></pre>
+<p><code>pthread_create</code>は、<code>count</code>関数を動かすスレッドを始める。<code>pthread_join</code>は、そのスレッドが終わるのを待つ。<code>void *</code>は、何を指すかを決めていないポインタで、ここでは気にしなくてよい。<code>NULL</code>は、渡すものがないことを表す。<code>for</code>の行は、中身を100万回繰り返す。</p>
+<p>合計は200万になるはずである。3回続けて動かしてみよう。</p>
+<pre><code class="language-bash">cc data_race.c -o data_race -pthread
+./data_race
+./data_race
+./data_race
+</code></pre>
+<pre><code class="language-text">合計: 1164841
+合計: 1015057
+合計: 1002797
+</code></pre>
+<p>200万にならないうえに、毎回違う。間違えるにしても、せめて同じように間違えてほしい。</p>
+<p><code>counter++</code>は1つの動作に見えるが、読む、1を足す、書く、の3つに分かれる。図1-4のように、2つのスレッドが同じ10を読むと、両方が11を書く。2回足したのに、1しか増えない。</p>
+<figure class="moving">
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch01/race.svg" alt="2つのスレッドがどちらも10を読み、どちらも11を書く"><span class="img-wrapper"><img src="images/ch01/race.svg" alt="2つのスレッドがどちらも10を読み、どちらも11を書く"></span></label></p>
+</div>
+
+<figcaption><b>図1-4</b>足した1回分が消えるようす</figcaption>
+</figure>
+<p>複数のスレッドが同じ場所を同時に使い、少なくとも1つが書き込み、順番を整える仕組みがない。この状態を、データ競合(data race)と呼ぶ。</p>
+<h2 id="16-未定義動作"><a class="header" href="#16-未定義動作">1.6 未定義動作</a></h2>
+<p>3つの事故を見た。では、事故のあるプログラムは、動かせばおかしいと気づけるだろうか。</p>
+<p>コードは1文字も変えずに、コンパイルの指定だけを変えてみる。<code>-O2</code>は、速く動くように、コンパイラに工夫を頼む指定である。この工夫を、最適化と呼ぶ。</p>
+<pre><code class="language-bash">cc -O2 use_after_free.c -o use_after_free
+cc -O2 double_free.c -o double_free
+cc -O2 data_race.c -o data_race -pthread
+</code></pre>
+<p>それぞれ動かすと、執筆に使ったmacOSでは、次のように変わった。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>事故</th><th>最適化なし</th><th><code>-O2</code>あり</th></tr>
+</thead>
+<tbody>
+<tr><td>解放後の使用</td><td>4と表示した</td><td><strong>45と表示した</strong></td></tr>
+<tr><td>二重解放</td><td>異常終了した</td><td><strong>最後まで動いた</strong></td></tr>
+<tr><td>データ競合</td><td>毎回違う合計になった</td><td><strong>5回とも2000000になった</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>右の列だけを見ると、どこにも問題がないように見える。事故は直っていない。見えなくなったのである。散らかった部屋の、電気を消したのに近い。</p>
+<p>コンパイラが作った命令を調べると、理由が分かる。解放後の使用と二重解放では、<code>malloc</code>と<code>free</code>の呼び出しが、丸ごと消えていた。データ競合では、100万回の足し算が、1回で100万を足す命令に変わっていた。2つのスレッドが重なる時間が短くなり、事故が表に出にくくなった。</p>
+<aside class="note">
+<p>コンパイラが未定義動作をどう利用するかは、<a href="https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html">LLVMの開発者による解説</a>に詳しい。LLVMは、ClangやRustのコンパイラが使っている部品である。</p>
+</aside>
+<p>Cの規格は、この3つの事故が起きたときの動きを決めていない。これを、未定義動作(undefined behavior)と呼ぶ。未定義動作のあるプログラムには、<a href="https://en.cppreference.com/w/c/language/behavior">どう動くべきかの制限がない</a>。4と表示しても、45と表示しても、異常終了しても、規格には反しない。何が起きても、約束は破られていない。何も約束していないからである。</p>
+<p><a href="https://en.cppreference.com/w/c/memory/free">返した場所を使うことも、2回返すことも、未定義動作である</a>。<a href="https://en.cppreference.com/w/c/language/memory_model#Threads_and_data_races">データ競合も同じである</a>。</p>
+<p>だから、「動かしたら正しい結果が出た」ことは、正しいコードである証拠にならない。手元では動き、設定や環境を変えたとたんに壊れることがある。あなたの結果が、本書と違っていても不思議ではない。</p>
+<h2 id="17-検出器で見つける"><a class="header" href="#17-検出器で見つける">1.7 検出器で見つける</a></h2>
+<p>Cにも、事故を見つける道具がある。コンパイルするときに指定を加えると、実行中に見張る処理が組み込まれる。</p>
+<ul>
+<li><a href="https://clang.llvm.org/docs/AddressSanitizer.html">AddressSanitizer</a>は、解放後の使用や二重解放などを見つける。</li>
+<li><a href="https://clang.llvm.org/docs/ThreadSanitizer.html">ThreadSanitizer</a>は、データ競合を見つける。</li>
+</ul>
+<p><code>-g</code>は、報告にファイル名と行番号を出すための指定である。</p>
+<pre><code class="language-bash">cc -g -fsanitize=address use_after_free.c -o use_after_free
+./use_after_free
+</code></pre>
+<p class="cap wide"><b>出力1-1</b>AddressSanitizerの報告(番地などを「…」で略し、途中と後半を省略した。番号は本書で付けた)</p>
+
+<pre class="marked wide">ERROR: AddressSanitizer: heap-use-after-free on address … <b data-n="1"></b>
+READ of size 4 at … thread T0
+    #0 … in main use_after_free.c:10 <b data-n="2"></b>
+
+freed by thread T0 here:
+    #1 … in main use_after_free.c:9 <b data-n="3"></b>
+
+previously allocated by thread T0 here:
+    #1 … in main use_after_free.c:5 <b data-n="4"></b></pre>
+
+<div class="steps">
+<ol>
+<li>何が起きたか。ヒープの、解放後の使用である。</li>
+<li>どこで使ったか。10行目の<code>printf</code>である。</li>
+<li>どこで返したか。9行目の<code>free</code>である。</li>
+<li>どこで借りたか。5行目の<code>malloc</code>である。</li>
+</ol>
+</div>
+
+<p>データ競合は、次のように調べる。</p>
+<pre><code class="language-bash">cc -g -fsanitize=thread data_race.c -o data_race -pthread
+./data_race
+</code></pre>
+<p>報告の終わり近くに、次の行が出る。<code>counter++</code>のある8行目を指している。</p>
+<pre><code class="language-text">SUMMARY: ThreadSanitizer: data race data_race.c:8 in count
+</code></pre>
+<p>検出器は役に立つが、限界もある。見張るのは実行中なので、動かさなかった部分の事故は見つからない。開けなかった扉の向こうは、誰も見ていない。また、AddressSanitizerでは2倍、ThreadSanitizerでは5倍から15倍ほど、動作が遅くなるのが目安とされている。</p>
+<p>動かす前に見つけられないだろうか。</p>
+<h2 id="18-rustで書いてみる"><a class="header" href="#18-rustで書いてみる">1.8 Rustで書いてみる</a></h2>
+<p>リスト1-3と同じことを、Rustで書いてみる。書き方は第2章から順に説明するので、ここでは、Cの例と見比べながら眺めればよい。<code>let</code>は変数を作り、<code>println!</code>は画面に表示する。<code>Box::new(45)</code>は、<a href="https://doc.rust-lang.org/std/boxed/index.html">45をヒープに置く</a>。<code>drop(tower)</code>は、その場所を返す。</p>
+<p class="cap"><b>リスト1-7</b>解放後の使用を、Rustで書く<span class="do">broken/ch01/use_after_free.rs</span></p>
+
+<pre><code class="language-rust compile_fail">// expect: E0382
+fn main() {
+    let tower = Box::new(45);
+    println!("返す前: {tower}");
+
+    drop(tower);
+    println!("返した後: {tower}");
+}</code></pre>
+<p>1行目は、本書の検査に使う印なので、読み飛ばしてよい。<code>cd ~/book-code</code>で<code>book-code</code>フォルダに移り、コンパイルする。<code>--edition 2024</code>は、どの年の版の文法で読むかの指定である。</p>
+<pre><code class="language-bash">cd ../..
+rustc --edition 2024 broken/ch01/use_after_free.rs
+</code></pre>
+<p class="cap wide"><b>出力1-2</b>解放後の使用に対する、Rustのエラー(番号は本書で付けた)</p>
+
+<pre class="marked wide">error[E0382]: borrow of moved value: `tower`
+ --&gt; broken/ch01/use_after_free.rs:7:22
+  |
+3 |     let tower = Box::new(45);
+  |         ----- move occurs because `tower` has type `Box&lt;i32&gt;`, which does not implement the `Copy` trait
+...
+6 |     drop(tower);
+  |          ----- value moved here <b data-n="1"></b>
+7 |     println!("返した後: {tower}");
+  |                          ^^^^^ value borrowed here after move <b data-n="2"></b>
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+6 |     drop(tower.clone());
+  |               ++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.</pre>
+
+<div class="steps">
+<ol>
+<li><code>tower</code>が指す場所を、6行目で手放した。</li>
+<li>手放した後の<code>tower</code>を、7行目で使おうとした。</li>
+</ol>
+</div>
+
+<p>プログラムは、まだ一度も動いていない。それでも、出力1-1とほぼ同じこと、つまり、どこで返し、どこで使ったかが分かる。</p>
+<p>エラーコードは<a href="https://doc.rust-lang.org/error_codes/E0382.html">E0382</a>である。文中の<code>moved</code>(ムーブ)の意味と、詳しい読み方は、第3章で説明する。</p>
+<p>ほかの2つの事故も、Rustで素直に書くと、コンパイルで止まる。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>事故</th><th>Cでの結果</th><th>Rustのエラー</th><th>詳しく学ぶ章</th></tr>
+</thead>
+<tbody>
+<tr><td>解放後の使用</td><td>でたらめな値になることがある</td><td>E0382</td><td>第3章</td></tr>
+<tr><td>二重解放</td><td>異常終了することがある</td><td>E0382</td><td>第3章</td></tr>
+<tr><td>データ競合</td><td>合計が合わないことがある</td><td><a href="https://doc.rust-lang.org/error_codes/E0499.html">E0499</a></td><td>第4章、第11章</td></tr>
+</tbody>
+</table>
+</div>
+<p>図1-5に、2つの言語で、事故のあるコードがどこまで進むかを示す。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch01/where-stops.svg" alt="Cは実行まで進んで事故が起き、Rustはコンパイルで止まる"><span class="img-wrapper"><img src="images/ch01/where-stops.svg" alt="Cは実行まで進んで事故が起き、Rustはコンパイルで止まる"></span></label></p>
+</div>
+
+<figcaption><b>図1-5</b>この章の事故を含むコードが、どこまで進むか</figcaption>
+</figure>
+<p>第3章からは、所有権や借用など、Rustの規則を学んでいく。どの規則にも、防ごうとしている事故がある。理由が気になったら、この章の「4」や「1164841」を思い出してほしい。</p>
+<h2 id="19-rustとcの選び方"><a class="header" href="#19-rustとcの選び方">1.9 RustとC++の選び方</a></h2>
+<p>この章の事故は、練習問題の中の話ではない。ブラウザのChromiumでは、<a href="https://www.chromium.org/Home/chromium-security/memory-safety/">深刻なセキュリティの不具合の約70%が、メモリの安全性の問題だった</a>。その半分は、解放後の使用である。</p>
+<p>ただし、Rustは事故のすべてを防ぐわけではない。</p>
+<ul>
+<li>計算式の間違いのような、論理の誤りは防げない。</li>
+<li><a href="https://doc.rust-lang.org/book/ch15-06-reference-cycles.html">メモリの返し忘れは、起こりうる</a>。</li>
+<li><a href="https://doc.rust-lang.org/nomicon/races.html">データ競合は防ぐが、処理の順番の誤りまでは防げない</a>。</li>
+<li><code>unsafe</code>という印を付けた部分では、<a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">コンパイラが確かめきれない操作</a>を、プログラマーの責任で行う。</li>
+</ul>
+<p>C++が向く場面もある。<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/programming-with-cplusplus-in-unreal-engine">Unreal Engine</a>のように、C++を前提とする環境で開発するときや、すでにあるC++のコードを保守し、広げるときである。C++には、<code>free</code>にあたる処理を自動で行う仕組みもあり、この章のCのように書くとは限らない。</p>
+<p>では、Rustの前に、CやC++を学ぶべきだろうか。本書の立場は、「必須ではない。ただし、Rustが何を防いでいるかは、先に体験したほうがよい」である。その体験は、この章で済んだ。</p>
+<section class="column">
+<h2 id="人の注意力に頼らない"><a class="header" href="#人の注意力に頼らない">人の注意力に頼らない</a></h2>
+<p>事故を起こすのは、不注意な人だろうか。Microsoftでセキュリティを担当する技術者が、<a href="https://www.microsoft.com/en-us/msrc/blog/2019/07/a-proactive-approach-to-more-secure-code">事故を減らすために続けてきたこと</a>を、記事に並べている。間違いを探す道具、書き方の決まりをまとめた文書、何時間ものコードの見直し、たくさんの研修。それでも、毎年の脆弱性の約70%は、メモリの安全性の問題だった。</p>
+<p>記事は、道具や研修をさらに増やす代わりに、メモリの事故を書けない言語を使おうと提案する。気をつける責任を、プログラムを書く人から、言語を作る人へ移すのである。C++に代わる候補としては、Rustを挙げている。</p>
+<p>Rustの決まりも、同じ考えでできている。「気をつけて書くこと」とは頼まず、守られているかを、コンパイラが毎回確かめる。人は疲れるし、忘れる。コンパイラは、最後の1行まで同じ目で読む。</p>
+<p>効き目を表す数字もある。Androidの開発では、2019年ごろから、新しいコードを、Rustのようにメモリの事故を防ぐ言語で書くことを優先してきた。すると、脆弱性のうちメモリの安全性の問題が占める割合は、<a href="https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html">2019年の76%から、2024年には24%まで下がった</a>。コードの半分より多くは、まだメモリの事故を防がない言語のままである。それでも、新しいコードから入り込む事故が減った。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>この章の演習には、自動のテストがない。予想と結果を、手元のメモに書きながら進めよう。考えた後で確かめたいときは、<code>solutions/ch01.md</code>に解答がある。</p>
+<p>1日目の分は、演習1から演習3までである。演習4は、時間の余った日に解けばよい。</p>
+<div class="exercise">
+<h3 id="演習1基本-予想して記録する"><a class="header" href="#演習1基本-予想して記録する">演習1(基本) 予想して、記録する</a></h3>
+<p><code>c-code/ch01</code>にある<code>use_after_free.c</code>、<code>double_free.c</code>、<code>data_race.c</code>を、自分のパソコンで動かしてみよう。それぞれ、最適化なしと<code>-O2</code>の2通りでコンパイルし、5回ずつ動かす。先に<code>cd c-code/ch01</code>で、フォルダを移っておく。次の表をメモに写し、動かす前に予想の列を埋めておく。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>プログラム</th><th>指定</th><th>予想</th><th>結果(5回)</th><th>本書と同じか</th></tr>
+</thead>
+<tbody>
+<tr><td><code>use_after_free</code></td><td>なし</td><td></td><td></td><td></td></tr>
+<tr><td><code>use_after_free</code></td><td><code>-O2</code></td><td></td><td></td><td></td></tr>
+<tr><td><code>double_free</code></td><td>なし</td><td></td><td></td><td></td></tr>
+<tr><td><code>double_free</code></td><td><code>-O2</code></td><td></td><td></td><td></td></tr>
+<tr><td><code>data_race</code></td><td>なし</td><td></td><td></td><td></td></tr>
+<tr><td><code>data_race</code></td><td><code>-O2</code></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>表が埋まったら、「正しく見える結果」が出た行に印を付ける。その行のコードは、正しいと言えるだろうか。</p>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>結果が本書と違っても、間違いではない。1.6節の「未定義動作」の説明を読み直してみよう。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>cc</code>に<code>-O2</code>を付けるかどうかで切り替える。コンパイルし直さないと、前の実行ファイルが動いてしまう。</p>
+</details>
+<details>
+<summary>ヒント3: 骨組み</summary>
+<pre><code class="language-bash">cc 指定 ファイル名.c -o ファイル名
+for i in 1 2 3 4 5; do ./ファイル名; done
+</code></pre>
+<p><code>data_race</code>のコンパイルには、<code>-pthread</code>も付ける。</p>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2基本-事故を指す行を探す"><a class="header" href="#演習2基本-事故を指す行を探す">演習2(基本) 事故を指す行を探す</a></h3>
+<p><code>cd ~/book-code</code>で、<code>book-code</code>フォルダに移る。次の3本を<code>rustc --edition 2024</code>でコンパイルし、エラーを読んでみよう。エラーのどの行が、Cの事故のどの部分を指しているかを答える。1本目は、出力1-2を例として埋めてある。3本目の<code>s.spawn(|| { ... })</code>は、波括弧の中を動かすスレッドを始める。詳しくは、第11章で説明する。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ファイル</th><th>先に起きたこと</th><th>事故になる操作</th></tr>
+</thead>
+<tbody>
+<tr><td><code>broken/ch01/use_after_free.rs</code></td><td>6行目で場所を返した</td><td>7行目で、返した場所を読もうとした</td></tr>
+<tr><td><code>broken/ch01/double_free.rs</code></td><td></td><td></td></tr>
+<tr><td><code>broken/ch01/data_race.rs</code></td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>どちらの事故も、2つの操作がそろって初めて起きる。エラーの中から、2つの場所を探してみよう。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>コードの下に付いた<code>^</code>と<code>-</code>の印と、その右の説明を見る。<code>^</code>は問題が見つかった場所、<code>-</code>は関係のある場所を指す。</p>
+</details>
+<details>
+<summary>ヒント3: 骨組み</summary>
+<p><code>data_race.rs</code>では、<code>first</code>と<code>second</code>で始まる説明を探す。<code>first mutable borrow</code>は、「1人目が、書き込むために借りた」と読む。</p>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3応用-検出器の報告を読む"><a class="header" href="#演習3応用-検出器の報告を読む">演習3(応用) 検出器の報告を読む</a></h3>
+<p><code>c-code/ch01</code>に戻る。<code>reuse.c</code>を、AddressSanitizerを付けて動かしてみよう。報告から、次の3つを行番号で答える。</p>
+<ul>
+<li>場所を借りた行</li>
+<li>場所を返した行</li>
+<li>返した場所を使った行</li>
+</ul>
+<p>続けて考えてみよう。<code>shop</code>のために借りた行は、報告に出てくるだろうか。</p>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>出力1-1と同じ形の報告が出る。長いが、読む場所は限られている。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>-g -fsanitize=address</code>を付けてコンパイルする。報告の中で、<code>reuse.c:</code>という文字を探す。</p>
+</details>
+<details>
+<summary>ヒント3: 骨組み</summary>
+<p><code>READ</code>の下が使った場所、<code>freed by</code>の下が返した場所、<code>previously allocated by</code>の下が借りた場所である。</p>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習4挑戦-返すのは誰か"><a class="header" href="#演習4挑戦-返すのは誰か">演習4(挑戦) 返すのは誰か</a></h3>
+<p><code>c-code/ch01</code>の<code>who_frees.c</code>は、建物の高さを表示して終わる、短いプログラムである。</p>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+void report(int *height) {
+    printf("高さ: %d\n", *height);
+    free(height);
+}
+
+int main(void) {
+    int *tower = malloc(sizeof(int));
+    *tower = 45;
+
+    report(tower);
+    free(tower);
+    return 0;
+}
+</code></pre>
+<ol>
+<li>動かす前に、どの事故が起きるかを答える。</li>
+<li>直し方を2通り考え、それぞれ試す。</li>
+<li><code>report</code>の中身を見ずに、<code>void report(int *height);</code>という1行だけを渡されたとする。<code>main</code>で<code>free</code>を呼ぶべきかどうかを、判断できるだろうか。</li>
+</ol>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p><code>free</code>が呼ばれる回数を数える。1つの場所について、何回なら正しいだろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>新しい機能は使わない。<code>free</code>を、どちらの関数に任せるかを決める。直した後は、<code>-fsanitize=address</code>を付けて確かめる。</p>
+</details>
+<details>
+<summary>ヒント3: 骨組み</summary>
+<p>「<code>report</code>が返す」と決めた場合と、「<code>main</code>が返す」と決めた場合を、別々に書いてみる。</p>
+</details>
+</div>
+
+<p>3番の答えは、第3章の所有権につながる。</p>
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li>ポインタは番地を持つ変数である。場所を返しても、番地は手元に残る。</li>
+<li>解放後の使用、二重解放、データ競合は、Cでは未定義動作である。正しく見える結果が出ることもある。</li>
+<li>検出器は、動かした部分の事故を見つける。Rustのコンパイラは、この章の3つの事故を、動かす前に止める。</li>
+<li>Rustにも、防げない誤りがある。</li>
+</ul>
+<p>次の第2章では、<code>cargo</code>を使い、Rustのプログラムを作って動かす。</p>
+<p>公式本の対応章: なし。スタックとヒープの説明は、<a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">4.1 What is Ownership?</a>にもある。</p>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>「暗証番号は、使うたびに変わるはずなんですが」</p>
+<p>駅員は首をひねってかばんを預かり、扉に「故障中」の紙を貼った。</p>
+<p>傘は改札に届いていたが、海辺へ行く最終列車は出てしまった。手帳の白いページは、あと12ページ。満月までの夜と同じ数である。わたしは一夜に1ページ、1行だけ書くことにした。</p>
+<p>「返したロッカーを、もう一度開けてはいけない」</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n01.svg" alt="夜の街。駅に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n01.svg" alt="夜の街。駅に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch00.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch02.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch00.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch02.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

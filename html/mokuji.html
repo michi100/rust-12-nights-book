@@ -1,0 +1,475 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>目次 - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="目次"><a class="header" href="#目次">目次</a></h1>
+<div class="toc">
+<section>
+<p><strong><a href="prologue.html">プロローグ</a></strong><span class="n">1</span></p>
+</section>
+<section>
+<p><strong><a href="maegaki.html">まえがき</a></strong><span class="n">3</span></p>
+</section>
+<section>
+<p><strong><a href="ch00.html">第0章 Rustを始める</a></strong><span class="n">13</span></p>
+<ul>
+<li><a href="ch00.html#01-街が消える仕組み">0.1 街が消える仕組み</a><span class="n">13</span></li>
+<li><a href="ch00.html#02-直したはずのプログラム">0.2 直したはずのプログラム</a><span class="n">15</span></li>
+<li><a href="ch00.html#03-aiの時代に学ぶ理由">0.3 AIの時代に学ぶ理由</a><span class="n">17</span></li>
+<li><a href="ch00.html#04-この本の読者">0.4 この本の読者</a><span class="n">17</span></li>
+<li><a href="ch00.html#05-やることやらないこと">0.5 やること、やらないこと</a><span class="n">17</span></li>
+<li><a href="ch00.html#06-なぜrustか">0.6 なぜRustか</a><span class="n">18</span></li>
+<li><a href="ch00.html#07-rustはなぜ生まれたのか">0.7 Rustはなぜ生まれたのか</a><span class="n">19</span></li>
+<li><a href="ch00.html#08-12日の道のり">0.8 12日の道のり</a><span class="n">23</span></li>
+<li><a href="ch00.html#09-本書の読み方">0.9 本書の読み方</a><span class="n">24</span></li>
+<li><a href="ch00.html#010-環境構築">0.10 環境構築</a><span class="n">25</span></li>
+<li><a href="ch00.html#011-うまくいかないとき">0.11 うまくいかないとき</a><span class="n">32</span></li>
+<li><a href="ch00.html#012-更新とアンインストール">0.12 更新とアンインストール</a><span class="n">33</span></li>
+<li><a href="ch00.html#さあ始めよう">さあ、始めよう</a><span class="n">35</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch01.html">第1章 Cで事故を起こす</a></strong><span class="n">37</span></p>
+<ul>
+<li><a href="ch01.html#11-番地とポインタ">1.1 番地とポインタ</a><span class="n">39</span></li>
+<li><a href="ch01.html#12-スタックとヒープ">1.2 スタックとヒープ</a><span class="n">40</span></li>
+<li><a href="ch01.html#13-解放後の使用">1.3 解放後の使用</a><span class="n">42</span></li>
+<li><a href="ch01.html#14-二重解放">1.4 二重解放</a><span class="n">44</span></li>
+<li><a href="ch01.html#15-データ競合">1.5 データ競合</a><span class="n">45</span></li>
+<li><a href="ch01.html#16-未定義動作">1.6 未定義動作</a><span class="n">47</span></li>
+<li><a href="ch01.html#17-検出器で見つける">1.7 検出器で見つける</a><span class="n">48</span></li>
+<li><a href="ch01.html#18-rustで書いてみる">1.8 Rustで書いてみる</a><span class="n">50</span></li>
+<li><a href="ch01.html#19-rustとcの選び方">1.9 RustとC++の選び方</a><span class="n">52</span></li>
+<li><a href="ch01.html#人の注意力に頼らない">コラム 人の注意力に頼らない</a><span class="n">53</span></li>
+<li><a href="ch01.html#演習">演習</a><span class="n">53</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch02.html">第2章 cargoで動かす</a></strong><span class="n">59</span></p>
+<ul>
+<li><a href="ch02.html#21-cargoの仕事">2.1 cargoの仕事</a><span class="n">61</span></li>
+<li><a href="ch02.html#22-変数">2.2 変数</a><span class="n">62</span></li>
+<li><a href="ch02.html#23-エラーe0384の読み方">2.3 エラーE0384の読み方</a><span class="n">62</span></li>
+<li><a href="ch02.html#24-型">2.4 型</a><span class="n">65</span></li>
+<li><a href="ch02.html#25-関数">2.5 関数</a><span class="n">67</span></li>
+<li><a href="ch02.html#26-条件と繰り返し">2.6 条件と繰り返し</a><span class="n">69</span></li>
+<li><a href="ch02.html#27-テスト">2.7 テスト</a><span class="n">71</span></li>
+<li><a href="ch02.html#28-整えて見直す">2.8 整えて、見直す</a><span class="n">72</span></li>
+<li><a href="ch02.html#変数は初めは変えられない">コラム 変数は、初めは変えられない</a><span class="n">74</span></li>
+<li><a href="ch02.html#演習">演習</a><span class="n">74</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch03.html">第3章 所有権</a></strong><span class="n">81</span></p>
+<ul>
+<li><a href="ch03.html#31-片づける責任">3.1 片づける責任</a><span class="n">83</span></li>
+<li><a href="ch03.html#32-ムーブ">3.2 ムーブ</a><span class="n">84</span></li>
+<li><a href="ch03.html#33-エラーe0382の読み方">3.3 エラーE0382の読み方</a><span class="n">86</span></li>
+<li><a href="ch03.html#34-関数と所有権">3.4 関数と所有権</a><span class="n">88</span></li>
+<li><a href="ch03.html#35-写しが渡る型">3.5 写しが渡る型</a><span class="n">90</span></li>
+<li><a href="ch03.html#36-複製">3.6 複製</a><span class="n">91</span></li>
+<li><a href="ch03.html#37-片づく順番">3.7 片づく順番</a><span class="n">92</span></li>
+<li><a href="ch03.html#38-早めに片づける">3.8 早めに片づける</a><span class="n">94</span></li>
+<li><a href="ch03.html#39-第1章の事故とrust">3.9 第1章の事故とRust</a><span class="n">94</span></li>
+<li><a href="ch03.html#片づけは持ち主に任せる">コラム 片づけは持ち主に任せる</a><span class="n">97</span></li>
+<li><a href="ch03.html#演習">演習</a><span class="n">97</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch04.html">第4章 借用とスライス</a></strong><span class="n">103</span></p>
+<ul>
+<li><a href="ch04.html#41-譲ると困るとき">4.1 譲ると困るとき</a><span class="n">104</span></li>
+<li><a href="ch04.html#42-読むための借用">4.2 読むための借用</a><span class="n">105</span></li>
+<li><a href="ch04.html#43-書くための借用">4.3 書くための借用</a><span class="n">106</span></li>
+<li><a href="ch04.html#44-エラーe0499の読み方">4.4 エラーE0499の読み方</a><span class="n">108</span></li>
+<li><a href="ch04.html#45-借用が続く範囲">4.5 借用が続く範囲</a><span class="n">110</span></li>
+<li><a href="ch04.html#46-pushと参照">4.6 pushと参照</a><span class="n">110</span></li>
+<li><a href="ch04.html#47-スライス">4.7 スライス</a><span class="n">112</span></li>
+<li><a href="ch04.html#48-参照を返す">4.8 参照を返す</a><span class="n">115</span></li>
+<li><a href="ch04.html#書き換えるのは一度に1人だけ">コラム 書き換えるのは、一度に1人だけ</a><span class="n">117</span></li>
+<li><a href="ch04.html#演習">演習</a><span class="n">117</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch05.html">第5章 構造体とenum</a></strong><span class="n">123</span></p>
+<ul>
+<li><a href="ch05.html#51-値をまとめる">5.1 値をまとめる</a><span class="n">124</span></li>
+<li><a href="ch05.html#52-処理を付ける">5.2 処理を付ける</a><span class="n">125</span></li>
+<li><a href="ch05.html#53-どれか1つ">5.3 どれか1つ</a><span class="n">127</span></li>
+<li><a href="ch05.html#54-エラーe0004の読み方">5.4 エラーE0004の読み方</a><span class="n">129</span></li>
+<li><a href="ch05.html#55-値を持つenum">5.5 値を持つenum</a><span class="n">131</span></li>
+<li><a href="ch05.html#56-値がないとき">5.6 値がないとき</a><span class="n">133</span></li>
+<li><a href="ch05.html#57-片方だけを調べる">5.7 片方だけを調べる</a><span class="n">135</span></li>
+<li><a href="ch05.html#あり得ない状態を作れなくする">コラム あり得ない状態を作れなくする</a><span class="n">137</span></li>
+<li><a href="ch05.html#演習">演習</a><span class="n">137</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch06.html">第6章 エラー処理</a></strong><span class="n">143</span></p>
+<ul>
+<li><a href="ch06.html#61-止まる失敗">6.1 止まる失敗</a><span class="n">144</span></li>
+<li><a href="ch06.html#62-結果を受け取る">6.2 結果を受け取る</a><span class="n">145</span></li>
+<li><a href="ch06.html#63-失敗を渡す">6.3 失敗を渡す</a><span class="n">147</span></li>
+<li><a href="ch06.html#64-エラーe0277の読み方">6.4 エラーE0277の読み方</a><span class="n">148</span></li>
+<li><a href="ch06.html#65-エラー型を作る">6.5 エラー型を作る</a><span class="n">150</span></li>
+<li><a href="ch06.html#66-unwrapの使いどころ">6.6 unwrapの使いどころ</a><span class="n">153</span></li>
+<li><a href="ch06.html#失敗を隠さず型に書く">コラム 失敗を隠さず、型に書く</a><span class="n">154</span></li>
+<li><a href="ch06.html#演習">演習</a><span class="n">154</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch07.html">第7章 コレクションと文字列</a></strong><span class="n">159</span></p>
+<ul>
+<li><a href="ch07.html#71-入れ物を選ぶ">7.1 入れ物を選ぶ</a><span class="n">160</span></li>
+<li><a href="ch07.html#72-番号で引く">7.2 番号で引く</a><span class="n">161</span></li>
+<li><a href="ch07.html#73-名前で引く">7.3 名前で引く</a><span class="n">162</span></li>
+<li><a href="ch07.html#74-数える">7.4 数える</a><span class="n">163</span></li>
+<li><a href="ch07.html#75-エラーe0277の読み方">7.5 エラーE0277の読み方</a><span class="n">165</span></li>
+<li><a href="ch07.html#76-文字とバイト">7.6 文字とバイト</a><span class="n">166</span></li>
+<li><a href="ch07.html#77-見た目の1文字">7.7 見た目の1文字</a><span class="n">168</span></li>
+<li><a href="ch07.html#78-文字列を組み立てる">7.8 文字列を組み立てる</a><span class="n">168</span></li>
+<li><a href="ch07.html#手間のかかる処理を隠さない">コラム 手間のかかる処理を隠さない</a><span class="n">170</span></li>
+<li><a href="ch07.html#演習">演習</a><span class="n">170</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch08.html">第8章 トレイトとジェネリクス</a></strong><span class="n">175</span></p>
+<ul>
+<li><a href="ch08.html#81-型ごとに書く手間">8.1 型ごとに書く手間</a><span class="n">176</span></li>
+<li><a href="ch08.html#82-できることに名前を付ける">8.2 できることに名前を付ける</a><span class="n">178</span></li>
+<li><a href="ch08.html#83-エラーe0369の読み方">8.3 エラーE0369の読み方</a><span class="n">180</span></li>
+<li><a href="ch08.html#84-よく使うトレイト">8.4 よく使うトレイト</a><span class="n">183</span></li>
+<li><a href="ch08.html#85-違う型を並べる">8.5 違う型を並べる</a><span class="n">184</span></li>
+<li><a href="ch08.html#継承がない理由">コラム 継承がない理由</a><span class="n">187</span></li>
+<li><a href="ch08.html#演習">演習</a><span class="n">187</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch09.html">第9章 クロージャとイテレータ</a></strong><span class="n">193</span></p>
+<ul>
+<li><a href="ch09.html#91-ループの手間">9.1 ループの手間</a><span class="n">194</span></li>
+<li><a href="ch09.html#92-流れでつなぐ">9.2 流れでつなぐ</a><span class="n">195</span></li>
+<li><a href="ch09.html#93-その場で作る関数">9.3 その場で作る関数</a><span class="n">196</span></li>
+<li><a href="ch09.html#94-moveとe0382">9.4 moveとE0382</a><span class="n">197</span></li>
+<li><a href="ch09.html#95-3つの入り口">9.5 3つの入り口</a><span class="n">199</span></li>
+<li><a href="ch09.html#96-受け取るまで動かない">9.6 受け取るまで動かない</a><span class="n">200</span></li>
+<li><a href="ch09.html#97-集める">9.7 集める</a><span class="n">202</span></li>
+<li><a href="ch09.html#98-どちらで書くか">9.8 どちらで書くか</a><span class="n">204</span></li>
+<li><a href="ch09.html#読みやすく書いても遅くならない">コラム 読みやすく書いても遅くならない</a><span class="n">205</span></li>
+<li><a href="ch09.html#演習">演習</a><span class="n">205</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch10.html">第10章 ライフタイム</a></strong><span class="n">211</span></p>
+<ul>
+<li><a href="ch10.html#101-参照が使える期間">10.1 参照が使える期間</a><span class="n">212</span></li>
+<li><a href="ch10.html#102-エラーe0597の読み方">10.2 エラーE0597の読み方</a><span class="n">213</span></li>
+<li><a href="ch10.html#103-関数の境目">10.3 関数の境目</a><span class="n">214</span></li>
+<li><a href="ch10.html#104-関係を書く">10.4 関係を書く</a><span class="n">215</span></li>
+<li><a href="ch10.html#105-省ける場合">10.5 省ける場合</a><span class="n">218</span></li>
+<li><a href="ch10.html#106-参照を持つ型">10.6 参照を持つ型</a><span class="n">219</span></li>
+<li><a href="ch10.html#107-static">10.7 ’static</a><span class="n">220</span></li>
+<li><a href="ch10.html#108-借りるか持つか">10.8 借りるか、持つか</a><span class="n">220</span></li>
+<li><a href="ch10.html#あいまいなら推測せずに書いてもらう">コラム あいまいなら、推測せずに書いてもらう</a><span class="n">222</span></li>
+<li><a href="ch10.html#演習">演習</a><span class="n">222</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch11.html">第11章 並列処理</a></strong><span class="n">227</span></p>
+<ul>
+<li><a href="ch11.html#111-スレッドを始める">11.1 スレッドを始める</a><span class="n">228</span></li>
+<li><a href="ch11.html#112-エラーe0373の読み方">11.2 エラーE0373の読み方</a><span class="n">229</span></li>
+<li><a href="ch11.html#113-借りて使う">11.3 借りて使う</a><span class="n">231</span></li>
+<li><a href="ch11.html#114-渡せる型と渡せない型">11.4 渡せる型と渡せない型</a><span class="n">231</span></li>
+<li><a href="ch11.html#115-1本のチョーク">11.5 1本のチョーク</a><span class="n">234</span></li>
+<li><a href="ch11.html#116-arcと組み合わせる">11.6 Arcと組み合わせる</a><span class="n">235</span></li>
+<li><a href="ch11.html#117-結果を送る">11.7 結果を送る</a><span class="n">236</span></li>
+<li><a href="ch11.html#118-どれを選ぶか">11.8 どれを選ぶか</a><span class="n">238</span></li>
+<li><a href="ch11.html#並列の事故も動かす前に止める">コラム 並列の事故も、動かす前に止める</a><span class="n">239</span></li>
+<li><a href="ch11.html#演習">演習</a><span class="n">239</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="ch12.html">第12章 灯台の記録帳を作る</a></strong><span class="n">245</span></p>
+<ul>
+<li><a href="ch12.html#121-作るもの">12.1 作るもの</a><span class="n">247</span></li>
+<li><a href="ch12.html#122-ファイルの分け方">12.2 ファイルの分け方</a><span class="n">248</span></li>
+<li><a href="ch12.html#123-部品を借りる">12.3 部品を借りる</a><span class="n">249</span></li>
+<li><a href="ch12.html#124-1行を読む">12.4 1行を読む</a><span class="n">250</span></li>
+<li><a href="ch12.html#125-来た回数を数える">12.5 来た回数を数える</a><span class="n">251</span></li>
+<li><a href="ch12.html#126-ファイルに残す">12.6 ファイルに残す</a><span class="n">252</span></li>
+<li><a href="ch12.html#127-2回目の来訪">12.7 2回目の来訪</a><span class="n">254</span></li>
+<li><a href="ch12.html#標準は小さく残りはみんなで作る">コラム 標準は小さく、残りはみんなで作る</a><span class="n">257</span></li>
+<li><a href="ch12.html#128-ここから先">12.8 ここから先</a><span class="n">257</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="reveal.html">種明かし</a></strong><span class="n">265</span></p>
+<ul>
+<li><a href="reveal.html#街の仕組み">街の仕組み</a><span class="n">265</span></li>
+<li><a href="reveal.html#夜ごとの振り返り">夜ごとの振り返り</a><span class="n">266</span></li>
+<li><a href="reveal.html#手帳の12行">手帳の12行</a><span class="n">272</span></li>
+<li><a href="reveal.html#物語とrustの違い">物語とRustの違い</a><span class="n">272</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="appendix.html">付録</a></strong><span class="n">275</span></p>
+<ul>
+<li><a href="appendix.html#付録a-文法の早見表">付録A 文法の早見表</a><span class="n">275</span></li>
+<li><a href="appendix.html#付録b-エラーの読み方">付録B エラーの読み方</a><span class="n">280</span></li>
+<li><a href="appendix.html#付録c-用語集">付録C 用語集</a><span class="n">282</span></li>
+<li><a href="appendix.html#付録d-公式本との対応">付録D 公式本との対応</a><span class="n">284</span></li>
+</ul>
+</section>
+<section>
+<p><strong><a href="atogaki.html">あとがき</a></strong><span class="n">289</span></p>
+</section>
+<section>
+<p><strong><a href="colophon.html">奥付</a></strong><span class="n">293</span></p>
+</section>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="maegaki.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch00.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="maegaki.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch00.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

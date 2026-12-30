@@ -1,0 +1,694 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第8章 トレイトとジェネリクス - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第8章-トレイトとジェネリクス"><a class="header" href="#第8章-トレイトとジェネリクス">第8章 トレイトとジェネリクス</a></h1>
+<div class="opening">
+<p>トラックの運転手が腰を痛めて、灯台の材料が駅から動かない。</p>
+<p>「トラックを運転できる方は、いませんか」</p>
+<p>記録係が呼びかけると、粉だらけのエプロンの人が手を挙げた。パン屋の人である。資格証の「できること」の欄に「トラックの運転」とある。車庫の人は、粉のことには触れずに鍵を渡した。</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch08/dawn.svg" alt="夜明けに立てかけた資格証と、鍵。名前と年齢は空欄で、「できること」に「トラックの運転」と書いてある。右の端から、設計図の線だけになっていく"><span class="img-wrapper"><img src="images/ch08/dawn.svg" alt="夜明けに立てかけた資格証と、鍵。名前と年齢は空欄で、「できること」に「トラックの運転」と書いてある。右の端から、設計図の線だけになっていく"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>Rustでは、この「できること」に名前を付け、型に持たせる。これをトレイトと呼ぶ。関数は、相手が何の型かではなく、どの資格を持つかを求める。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li>型が違っても使える関数を、ジェネリクスで書ける。</li>
+<li>トレイトを定義し、自分の型に実装できる。</li>
+<li><code>impl Trait</code>と<code>dyn Trait</code>を、場面に合わせて選べる。</li>
+</ul>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章のコードも、<code>rust_12_nights</code>の<code>src/main.rs</code>に書く。リストごとに中身を全部消して書き直し、ターミナルで<code>~/rust_12_nights</code>に移って<code>cargo run</code>を実行する。演習の答えだけは、<code>book-code</code>の<code>exercises/ch08/src/lib.rs</code>に書く。</p>
+<h2 id="81-型ごとに書く手間"><a class="header" href="#81-型ごとに書く手間">8.1 型ごとに書く手間</a></h2>
+<p>一番大きい値を探す関数を、整数用に書いた。次の日、小数でも同じことをしたくなった。</p>
+<pre><code class="language-rust ignore">fn largest_i32(items: &amp;[i32]) -&gt; &amp;i32 { /* ... */ }
+fn largest_f64(items: &amp;[f64]) -&gt; &amp;f64 { /* ... */ }</code></pre>
+<p>違うのは型の名前だけで、中身は1文字も変わらない。間違い探しなら、上級者向けである。直すときは、両方を忘れずに直さなければならない。</p>
+<p>そこで、型の部分を空けておき、使うときに決める。これを、ジェネリクス(generics)と呼ぶ。<code>largest</code>には、値を比べるための条件も必要なので、8.3節で書く。先に、比べなくてよい関数で、形を見ておく。</p>
+<p class="cap"><b>リスト8-1</b>型を後から決める関数<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn first_or&lt;T: Copy&gt;(items: &amp;[T], default: T) -&gt; T {
+    match items.first() {
+        Some(item) =&gt; *item,
+        None =&gt; default,
+    }
+}
+
+fn main() {
+    println!("{}", first_or(&amp;[12, 45, 30], 0));
+    println!("{}", first_or(&amp;[], 3.5));
+    println!("{}", first_or(&amp;['街', '駅'], '?'));
+}</code></pre>
+<pre><code class="language-text">12
+3.5
+街
+</code></pre>
+<p><code>&lt;T: Copy&gt;</code>の<code>T</code>が、後で決まる型の名前である。<code>: Copy</code>の意味は、8.3節で説明する。<code>T</code>という名前は習慣で、別の名前でもよい。ただし、変わった名前にすると、深い意味があるのかと思われる。</p>
+<p><code>Vec&lt;T&gt;</code>や<code>Option&lt;T&gt;</code>も、同じ仕組みでできている。</p>
+<p>図8-1のように、コンパイラは、使われた型ごとに専用の関数を作る。実行するときに型を調べることはないので、<a href="https://doc.rust-lang.org/book/ch10-01-syntax.html#performance-of-code-using-generics">手で型ごとに書いた場合と、速さは変わらない</a>。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch08/generics.svg" alt="first_orを1つ書けば、i32、f64、charのそれぞれに使える"><span class="img-wrapper"><img src="images/ch08/generics.svg" alt="first_orを1つ書けば、i32、f64、charのそれぞれに使える"></span></label></p>
+</div>
+
+<figcaption><b>図8-1</b>型ごとの関数を、1つにまとめる</figcaption>
+</figure>
+<h2 id="82-できることに名前を付ける"><a class="header" href="#82-できることに名前を付ける">8.2 できることに名前を付ける</a></h2>
+<p>トレイト(trait)は、型が持つ性質、つまり「できること」を表す。物語に出てきた資格に当たる。</p>
+<p class="cap"><b>リスト8-2</b>トレイトを定義し、2つの型に実装する<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">trait Describe {
+    fn describe(&amp;self) -&gt; String;
+}
+
+struct Building {
+    name: String,
+    height: u32,
+}
+
+struct Park {
+    name: String,
+}
+
+impl Describe for Building {
+    fn describe(&amp;self) -&gt; String {
+        format!("{}({}m)", self.name, self.height)
+    }
+}
+
+impl Describe for Park {
+    fn describe(&amp;self) -&gt; String {
+        format!("{}(公園)", self.name)
+    }
+}
+
+fn announce(item: &amp;impl Describe) {
+    println!("次は、{}です", item.describe());
+}
+
+fn main() {
+    let tower = Building {
+        name: String::from("駅前ビル"),
+        height: 45,
+    };
+    let park = Park {
+        name: String::from("中央公園"),
+    };
+    announce(&amp;tower);
+    announce(&amp;park);
+}</code></pre>
+<pre><code class="language-text">次は、駅前ビル(45m)です
+次は、中央公園(公園)です
+</code></pre>
+<ul>
+<li><code>trait Describe { ... }</code>は、「<code>describe</code>を呼べる」という性質を決める。</li>
+<li><code>impl Describe for Building</code>は、その性質を<code>Building</code>に持たせ、中身を書く。</li>
+<li><code>&amp;impl Describe</code>は、「<code>Describe</code>を持つ型なら、どれでもよい」という引数である。</li>
+</ul>
+<p>図8-2に示すとおり、<code>announce</code>は、<code>Building</code>も<code>Park</code>も知らない。知っているのは、<code>describe</code>を呼べることである。名刺は見ずに、免許証を見ている。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch08/trait.svg" alt="BuildingとParkはDescribeを持つので渡せるが、u32は持たないので渡せない"><span class="img-wrapper"><img src="images/ch08/trait.svg" alt="BuildingとParkはDescribeを持つので渡せるが、u32は持たないので渡せない"></span></label></p>
+</div>
+
+<figcaption><b>図8-2</b>関数は、型ではなく資格を求める</figcaption>
+</figure>
+<p>Pythonでは、<code>describe</code>というメソッドがあれば、何でも渡せる。なければ、動かしたときに失敗する。TypeScriptは、<a href="https://www.typescriptlang.org/docs/handbook/type-compatibility.html">同じ形のメソッドを持っているかどうか</a>を、動かす前に調べる。Rustでは、メソッドを持っているだけでは足りない。資格を宣言した型でなければ、コンパイルが通らない。「できると思います」では、鍵は渡してもらえない。</p>
+<p>資格のたとえには、当てはまらない点がある。運転の資格を持っていれば、運転の仕方はだいたい同じである。トレイトでは、同じ<code>describe</code>でも、型ごとに違う中身を書く。</p>
+<p>トレイトには、あらかじめ中身を書いておくこともできる。<code>impl</code>で同じメソッドを書かなければ、その中身が使われる。</p>
+<p class="cap"><b>リスト8-3</b>中身を用意しておく<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">trait Describe {
+    fn name(&amp;self) -&gt; String;
+
+    fn describe(&amp;self) -&gt; String {
+        format!("{}(詳細は不明)", self.name())
+    }
+}
+
+struct Warehouse;
+
+impl Describe for Warehouse {
+    fn name(&amp;self) -&gt; String {
+        String::from("古い倉庫")
+    }
+}
+
+fn main() {
+    println!("{}", Warehouse.describe());
+}</code></pre>
+<pre><code class="language-text">古い倉庫(詳細は不明)
+</code></pre>
+<p><code>struct Warehouse;</code>は、フィールドのない型である。</p>
+<h2 id="83-エラーe0369の読み方"><a class="header" href="#83-エラーe0369の読み方">8.3 エラーE0369の読み方</a></h2>
+<p>では、一番大きい値を探す関数を、ジェネリクスで書いてみよう。</p>
+<p class="cap"><b>リスト8-4</b>何でも比べられるつもりの関数<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn largest&lt;T&gt;(items: &amp;[T]) -&gt; &amp;T {
+    let mut largest = &amp;items[0];
+    for item in items {
+        if item &gt; largest {
+            largest = item;
+        }
+    }
+    largest
+}
+
+fn main() {
+    println!("{}", largest(&amp;[12, 45, 30]));
+}</code></pre>
+<p class="cap wide"><b>出力8-1</b>比べられない型かもしれない、というエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0369]: binary operation `&gt;` cannot be applied to type `&amp;T` <b data-n="1"></b>
+ --&gt; src/main.rs:4:17
+  |
+4 |         if item &gt; largest {
+  |            ---- ^ ------- &amp;T <b data-n="2"></b>
+  |            |
+  |            &amp;T
+  |
+help: consider restricting type parameter `T` with trait `PartialOrd` <b data-n="3"></b>
+  |
+1 | fn largest&lt;T: std::cmp::PartialOrd&gt;(items: &amp;[T]) -&gt; &amp;T {
+  |             ++++++++++++++++++++++ <b data-n="4"></b>
+
+For more information about this error, try `rustc --explain E0369`.</pre>
+
+<div class="steps">
+<ol>
+<li><code>&gt;</code>を、型<code>&amp;T</code>には使えない。</li>
+<li>使おうとしているのは、この比較である。</li>
+<li><code>T</code>に、<code>PartialOrd</code>トレイトの条件を付けることを勧めている。</li>
+<li>書き足す場所を示している。</li>
+</ol>
+</div>
+
+<p>呼び出しているのは整数なのに、なぜ断られるのだろう。関数の宣言には、<code>T</code>について何も書いていない。何でもよいと言われた以上、比べられない型が来るかもしれない。資格を確かめずに、鍵を渡そうとしているのである。</p>
+<p><a href="https://doc.rust-lang.org/error_codes/E0369.html">E0369</a>の助言に従い、<a href="https://doc.rust-lang.org/std/cmp/trait.PartialOrd.html"><code>PartialOrd</code></a>を求める。大小を比べられる、という性質である。</p>
+<p class="cap"><b>リスト8-5</b>比べられる型に限る<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn largest&lt;T: PartialOrd&gt;(items: &amp;[T]) -&gt; &amp;T {
+    let mut largest = &amp;items[0];
+    for item in items {
+        if item &gt; largest {
+            largest = item;
+        }
+    }
+    largest
+}
+
+fn main() {
+    println!("{}", largest(&amp;[12, 45, 30]));
+    println!("{}", largest(&amp;[1.5, 0.5]));
+    println!("{}", largest(&amp;["駅", "公園"]));
+}</code></pre>
+<pre><code class="language-text">45
+1.5
+駅
+</code></pre>
+<p><code>T: PartialOrd</code>のような条件を、トレイト境界(trait bound)と呼ぶ。複数の性質が必要なら、<code>T: PartialOrd + Copy</code>のように、<code>+</code>でつなぐ。リスト8-1の<code>T: Copy</code>は、「渡すと写しが作られる型に限る」という条件だった。</p>
+<p>条件が増えて読みにくくなったら、<code>where</code>で後ろにまとめられる。</p>
+<pre><code class="language-rust ignore">fn largest&lt;T&gt;(items: &amp;[T]) -&gt; Option&lt;T&gt;
+where
+    T: PartialOrd + Copy,
+{
+    // ...
+}</code></pre>
+<p>リスト8-2の<code>&amp;impl Describe</code>は、トレイト境界を短く書く方法である。<code>fn announce&lt;T: Describe&gt;(item: &amp;T)</code>と、ほぼ同じ意味になる。</p>
+<h2 id="84-よく使うトレイト"><a class="header" href="#84-よく使うトレイト">8.4 よく使うトレイト</a></h2>
+<p>標準ライブラリのトレイトには、自分で中身を書かなくても、<code>#[derive(...)]</code>で用意できるものがある。</p>
+<p class="cap"><b>リスト8-6</b>deriveで性質を持たせる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">#[derive(Debug, Clone, PartialEq)]
+struct Building {
+    name: String,
+    height: u32,
+}
+
+fn main() {
+    let tower = Building {
+        name: String::from("駅前ビル"),
+        height: 45,
+    };
+    let copy = tower.clone();
+    println!("{}", tower == copy);
+    println!("{copy:?}");
+}</code></pre>
+<pre><code class="language-text">true
+Building { name: "駅前ビル", height: 45 }
+</code></pre>
+<p>よく使う性質を、まとめておく。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>トレイト</th><th>できること</th><th>用意の仕方</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Debug</code></td><td><code>{:?}</code>で表示する</td><td><code>derive</code></td></tr>
+<tr><td><code>Clone</code></td><td><code>clone()</code>で複製する</td><td><code>derive</code></td></tr>
+<tr><td><code>Copy</code></td><td>渡すと写しが作られる</td><td><code>derive</code>(<code>Clone</code>も必要。中身がすべて<code>Copy</code>のとき)</td></tr>
+<tr><td><code>PartialEq</code></td><td><code>==</code>で比べる</td><td><code>derive</code></td></tr>
+<tr><td><code>Eq</code></td><td>自分自身とは必ず等しい、と約束する</td><td><code>derive</code>(<code>PartialEq</code>も必要)</td></tr>
+<tr><td><code>PartialOrd</code></td><td><code>&lt;</code>や<code>&gt;</code>で比べる</td><td><code>derive</code>(<code>PartialEq</code>も必要)</td></tr>
+<tr><td><code>Ord</code></td><td><code>sort</code>で並べ替える</td><td><code>derive</code>(<code>PartialOrd</code>と<code>Eq</code>なども必要)</td></tr>
+<tr><td><code>Hash</code></td><td><code>HashMap</code>のキーに使う</td><td><code>derive</code>(キーにするには、<code>PartialEq</code>と<code>Eq</code>も必要)</td></tr>
+<tr><td><code>Display</code></td><td><code>{}</code>で表示する</td><td>自分で書く</td></tr>
+<tr><td><code>From</code></td><td>ほかの型から変換する</td><td>自分で書く</td></tr>
+<tr><td><code>Drop</code></td><td>片づくときの処理を決める</td><td>自分で書く</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>Eq</code>が約束するのは、当たり前のことに見える。しかし、小数には、自分自身と等しくない特別な値があるので、<code>f64</code>は<code>Eq</code>を持たない。自分と等しくない数など、哲学の授業の話のようだが、本当にいるのである。大小が必ず決まることを表す<code>Ord</code>も、同じ理由で、<code>f64</code>は持たない。第7章の<code>sort</code>が小数に使えないのは、<code>Ord</code>を求めるからである。</p>
+<p><a href="https://doc.rust-lang.org/book/appendix-03-derivable-traits.html"><code>derive</code>が作る中身は、フィールドを順に処理するもの</a>である。<code>PartialEq</code>なら、すべてのフィールドが等しいときに、等しいとみなす。別の決め方をしたいときは、自分で書く。</p>
+<p>標準ライブラリのトレイトを、自分の型に付けることはできる。自分のトレイトを、標準ライブラリの型に付けることもできる。しかし、<a href="https://doc.rust-lang.org/book/ch10-02-traits.html#implementing-a-trait-on-a-type">他人のトレイトを、他人の型に付けることはできない</a>。2人が別々の中身を書いて、ぶつかるのを防ぐためである。他人どうしの縁談を、勝手にまとめてはいけない。</p>
+<h2 id="85-違う型を並べる"><a class="header" href="#85-違う型を並べる">8.5 違う型を並べる</a></h2>
+<p><code>&amp;impl Describe</code>は、どの型を渡すかが、呼び出しごとに1つに決まる。では、建物と公園を、1つの<code>Vec</code>に混ぜて入れられるだろうか。</p>
+<p><code>Vec&lt;T&gt;</code>の<code>T</code>は1つの型なので、そのままでは混ぜられない。<code>dyn</code>を使うと、「この性質を持つ、何かの型」として扱える。</p>
+<p class="cap"><b>リスト8-7</b>違う型を、1つのVecに入れる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">trait Describe {
+    fn describe(&amp;self) -&gt; String;
+}
+
+struct Building {
+    height: u32,
+}
+
+struct Park;
+
+impl Describe for Building {
+    fn describe(&amp;self) -&gt; String {
+        format!("高さ{}mの建物", self.height)
+    }
+}
+
+impl Describe for Park {
+    fn describe(&amp;self) -&gt; String {
+        String::from("公園")
+    }
+}
+
+fn main() {
+    let places: Vec&lt;Box&lt;dyn Describe&gt;&gt; = vec![
+        Box::new(Building { height: 45 }),
+        Box::new(Park),
+        Box::new(Building { height: 12 }),
+    ];
+    for place in &amp;places {
+        println!("{}", place.describe());
+    }
+}</code></pre>
+<pre><code class="language-text">高さ45mの建物
+公園
+高さ12mの建物
+</code></pre>
+<p><code>Building</code>と<code>Park</code>では、メモリの大きさが違う。<code>Vec</code>には、同じ大きさのものしか並べられない。そこで、中身を<code>Box</code>でヒープに置き、その番地と、どの型の処理を使うかの情報を、組にして並べる。組の大きさは、どれも同じである。豪邸でも物置でも、住所は1行で書ける。</p>
+<p><code>dyn Describe</code>は、<a href="https://doc.rust-lang.org/book/ch18-02-trait-objects.html">どの型の<code>describe</code>を呼ぶかを、実行するときに選ぶ</a>。その分だけ手間が増えるが、多くのプログラムでは気にならない。図8-3に違いを示す。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch08/dyn.svg" alt="implは型ごとに関数ができ、dynは違う型を1つの列に並べられる"><span class="img-wrapper"><img src="images/ch08/dyn.svg" alt="implは型ごとに関数ができ、dynは違う型を1つの列に並べられる"></span></label></p>
+</div>
+
+<figcaption><b>図8-3</b>implとdynの違い</figcaption>
+</figure>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>場面</th><th>選ぶもの</th></tr>
+</thead>
+<tbody>
+<tr><td>引数に1つの型を渡す</td><td><code>&amp;impl Trait</code>、またはトレイト境界</td></tr>
+<tr><td>違う型を混ぜて並べる</td><td><code>Box&lt;dyn Trait&gt;</code></td></tr>
+<tr><td>どの型を使うかを、実行時に決める</td><td><code>&amp;dyn Trait</code>、<code>Box&lt;dyn Trait&gt;</code></td></tr>
+<tr><td>候補が決まっていて、増えない</td><td><code>enum</code>(第5章)</td></tr>
+</tbody>
+</table>
+</div>
+<p>迷ったら、<code>impl</code>から始めるとよい。型を増やすのが自分だけなら、<code>enum</code>のほうが読みやすいことも多い。</p>
+<p>第6章の<code>Box&lt;dyn Error&gt;</code>も、これで読める。「<code>Error</code>という性質を持つ、何かの型」を、ヒープに置いたものである。呪文に見えていたものが1つ、普通の文になった。</p>
+<section class="column">
+<h2 id="継承がない理由"><a class="header" href="#継承がない理由">継承がない理由</a></h2>
+<p>PythonやTypeScriptのクラスには、継承がある。親のクラスのデータと処理を、子のクラスがまとめて受け継ぐ。Rustの<code>struct</code>には、継承がない。</p>
+<p>公式の本は、<a href="https://doc.rust-lang.org/book/ch18-01-what-is-oo.html#inheritance-as-a-type-system-and-as-code-sharing">継承の困る所</a>を2つ挙げている。1つは、受け継ぎすぎることである。子に必要なのが一部だけでも、親の全部が付いてくる。もう1つは、子には意味の通らない処理まで呼べてしまうことである。「鳥」に「飛ぶ」を付ければ、ペンギンも飛べることになる。</p>
+<p>Rustは、継承が1つで受け持っていた仕事を、3つに分けた。</p>
+<ul>
+<li>違う型を、同じように扱う。トレイト境界と<code>dyn</code>を使う。</li>
+<li>共通の処理を、書き直さずに使う。トレイトに、あらかじめ中身を書いておく。</li>
+<li>共通のデータを、まとめて持つ。別の<code>struct</code>を、フィールドに入れる。</li>
+</ul>
+<p>必要なものを、必要な分だけ選べる。その代わり、親に1行足せば全部の子に効く、という近道はない。型ごとに<code>impl</code>を書くことになる。書く人には手間だが、読む人は、親を何段もさかのぼらなくて済む。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>演習は、<code>exercises/ch08/src/lib.rs</code>に書く。テストは、ターミナルで<code>exercises</code>フォルダに移って実行する。</p>
+<p>8日目の分は、演習1と演習2である。演習3は、時間の余った日に解けばよい。</p>
+<div class="exercise">
+<h3 id="演習1基本-面積を求める資格"><a class="header" href="#演習1基本-面積を求める資格">演習1(基本) 面積を求める資格</a></h3>
+<p>「面積を求められる」という性質を表すトレイト<code>HasArea</code>がある。円形の広場<code>Plaza</code>と、長方形の敷地<code>Lot</code>に、<code>area</code>の中身を書いてみよう。</p>
+<p>続けて、2つを受け取り、1つ目のほうが広ければ<code>true</code>を返す関数<code>is_larger</code>を書いてみよう。</p>
+<pre><code class="language-bash">cargo test -p ch08 --test ex1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p><code>is_larger</code>は、受け取ったものが広場なのか敷地なのかを、調べる必要があるだろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>area</code>の中では、<code>self.radius</code>のようにフィールドを使う。<code>is_larger</code>の中で呼べるのは、<code>HasArea</code>に書いてあるメソッドである。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">// Plaza
+std::f64::consts::PI * /* 半径を2回 */
+
+// is_larger
+first.area() /* 比べる */ second.area()</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2応用-空でも止まらない最大値"><a class="header" href="#演習2応用-空でも止まらない最大値">演習2(応用) 空でも止まらない最大値</a></h3>
+<p>リスト8-5の<code>largest</code>は、空のスライスを渡すとパニックになる。値を<code>Option</code>に入れて返し、空なら<code>None</code>を返す<code>largest</code>を書いてみよう。</p>
+<pre><code class="language-bash">cargo test -p ch08 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>最初の要素を、仮の答えにする。最初の要素がなければ、答えもない。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>first()</code>は<code>Option</code>を返す。<code>?</code>は、<code>Option</code>を返す関数の中では、<code>None</code>のときに抜けるために使える。</p>
+<p><code>T: Copy</code>なので、参照の先から値を取り出せる。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let mut largest = * /* 最初の要素。なければ抜ける */;
+for &amp;item in items {
+    if /* itemのほうが大きい */ {
+        /* 入れ替える */
+    }
+}
+Some(largest)</code></pre>
+<p><code>for &amp;item in items</code>は、参照を外して値を受け取る書き方である。</p>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3挑戦-出力形式の切り替え"><a class="header" href="#演習3挑戦-出力形式の切り替え">演習3(挑戦) 出力形式の切り替え</a></h3>
+<p>建物を1行の文字列にする方法を、トレイト<code>Format</code>で表す。</p>
+<ul>
+<li><code>Plain</code>は、<code>駅前ビル(45m)</code>の形にする。見出しはない。</li>
+<li><code>Csv</code>は、<code>駅前ビル,45</code>の形にする。見出しは<code>name,height</code>である。</li>
+</ul>
+<p>それぞれの中身と、見出しと建物の行を並べて返す関数<code>render</code>を書いてみよう。どの行の終わりにも、改行<code>\n</code>を付ける。</p>
+<pre><code class="language-bash">cargo test -p ch08 --test ex3
+</code></pre>
+<p>テストの最後には、<code>render</code>の知らない形式が出てくる。なぜ動くのかも考えてみよう。よく似た形のトレイトを、第12章の演習4でも使う。</p>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p><code>render</code>の中に、「CSVなら」という場合分けは出てこない。見出しがあるかどうかは、<code>format</code>に聞けばよい。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>見出しは<code>if let</code>で調べる。文字列は、<code>String::new()</code>から始めて、<code>push_str</code>と<code>push('\n')</code>で足していく。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let mut text = String::new();
+if let Some(header) = /* 見出しを聞く */ {
+    /* 見出しと改行を足す */
+}
+for building in buildings {
+    /* 1棟分の行と改行を足す */
+}
+text</code></pre>
+</details>
+</div>
+
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li>ジェネリクスは、型の部分を空けておき、使うときに決める。</li>
+<li>トレイトは「できること」に名前を付ける。型には<code>impl</code>で持たせる。</li>
+<li>比べたり写したりする必要があるなら、トレイト境界で条件を付ける。なければE0369などになる。</li>
+<li>違う型を混ぜて並べるときは、<code>Box&lt;dyn Trait&gt;</code>を使う。</li>
+</ul>
+<p>次の第9章では、繰り返しを短く書く、クロージャとイテレータを学ぶ。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch10-01-syntax.html">10.1 Generic Data Types</a>、<a href="https://doc.rust-lang.org/book/ch10-02-traits.html">10.2 Traits</a></p>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>その夜のうちに、街の人たちと灯台の1段目を組んだ。帰り道、記録係が空き地の前で足を止めた。</p>
+<p>「満月の夜だけ、ここに花屋が開くんです。次の満月に、一緒に行きましょう」</p>
+<p>もう8回目である。わたしは精いっぱい、初めて聞く顔をした。この話を聞くのが、好きだった。</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n08.svg" alt="夜の街。車庫に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n08.svg" alt="夜の街。車庫に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch07.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch09.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch07.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch09.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

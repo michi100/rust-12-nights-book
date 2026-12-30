@@ -1,0 +1,656 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第7章 コレクションと文字列 - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第7章-コレクションと文字列"><a class="header" href="#第7章-コレクションと文字列">第7章 コレクションと文字列</a></h1>
+<div class="opening">
+<p>山椒が残り少ないと、薬屋の人が知らせに来た。用紙は書いた順に重ねてある。薬屋の1枚を出すのに、わたしは20枚めくった。</p>
+<p>「うちの引き出しなら、すぐなんですがねえ」</p>
+<p>店の壁に、名札の付いた小さな引き出しがびっしりと並んでいる。薬屋の人は迷わず「山椒」を引いた。</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch07/dawn.svg" alt="夜明けの薬屋の引き出し。名札が並び、上から2段目、左から5つ目の「山椒」が開いている。右の端から、設計図の線だけになっていく"><span class="img-wrapper"><img src="images/ch07/dawn.svg" alt="夜明けの薬屋の引き出し。名札が並び、上から2段目、左から5つ目の「山椒」が開いている。右の端から、設計図の線だけになっていく"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>たくさんの値を入れておくものを、コレクションと呼ぶ。書いた順に重ねた用紙が<code>Vec</code>、名札の付いた引き出しが<code>HashMap</code>にあたる。この章では、この2つと、文字を入れる<code>String</code>を使い分ける。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li><code>Vec</code>、<code>HashMap</code>、<code>String</code>から、やりたいことに合うものを選べる。</li>
+<li><code>entry</code>を使って、ものを数えられる。</li>
+<li>日本語の文字列で、文字数とバイト数が違う理由を説明できる。</li>
+</ul>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章のコードも、<code>rust_12_nights</code>の<code>src/main.rs</code>に書く。リストごとに中身を全部消して書き直し、ターミナルで<code>~/rust_12_nights</code>に移って<code>cargo run</code>を実行する。演習の答えだけは、<code>book-code</code>の<code>exercises/ch07/src/lib.rs</code>に書く。</p>
+<h2 id="71-入れ物を選ぶ"><a class="header" href="#71-入れ物を選ぶ">7.1 入れ物を選ぶ</a></h2>
+<p>第2章の配列は、長さが変わらない。建物が何棟あるか、読んでみるまで分からないデータには使えない。「何名様ですか」「分かりません」では、席を用意できない。</p>
+<p>長さを変えられる入れ物を、<a href="https://doc.rust-lang.org/book/ch08-00-common-collections.html">コレクション(collection)</a>と呼ぶ。中身はヒープに置かれる。よく使うのは、図7-1の3つである。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch07/containers.svg" alt="Vecは番号で引き、HashMapは名前で引き、Stringは文字をつなげる"><span class="img-wrapper"><img src="images/ch07/containers.svg" alt="Vecは番号で引き、HashMapは名前で引き、Stringは文字をつなげる"></span></label></p>
+</div>
+
+<figcaption><b>図7-1</b>よく使う3つの入れ物</figcaption>
+</figure>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>やりたいこと</th><th>入れ物</th><th>Pythonでは</th><th>TypeScriptでは</th></tr>
+</thead>
+<tbody>
+<tr><td>順番に並べる。番号で取り出す</td><td><code>Vec&lt;T&gt;</code></td><td>リスト</td><td>配列</td></tr>
+<tr><td>名前などのキーで探す</td><td><code>HashMap&lt;K, V&gt;</code></td><td>辞書</td><td><code>Map</code></td></tr>
+<tr><td>文字をつなげる、書き足す</td><td><code>String</code></td><td>文字列</td><td>文字列</td></tr>
+</tbody>
+</table>
+</div>
+<p>迷ったら、まず<code>Vec</code>にするとよい。標準ライブラリの説明も、<a href="https://doc.rust-lang.org/std/collections/index.html">たいていは<code>Vec</code>か<code>HashMap</code>を使えばよい</a>としている。</p>
+<h2 id="72-番号で引く"><a class="header" href="#72-番号で引く">7.2 番号で引く</a></h2>
+<p><code>Vec</code>は、これまでにも使ってきた。よく使う操作をまとめておく。</p>
+<p class="cap"><b>リスト7-1</b>Vecの操作<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let mut heights = Vec::new();
+    heights.push(45);
+    heights.push(12);
+    heights.push(30);
+    println!("{heights:?} 長さ{}", heights.len());
+
+    heights.sort();
+    println!("{heights:?}");
+
+    let last = heights.pop();
+    println!("{last:?}を取り出した。残りは{heights:?}");
+
+    println!("{:?} {:?}", heights.get(0), heights.get(9));
+}</code></pre>
+<pre><code class="language-text">[45, 12, 30] 長さ3
+[12, 30, 45]
+Some(45)を取り出した。残りは[12, 30]
+Some(12) None
+</code></pre>
+<ul>
+<li><code>push</code>は最後に足し、<code>pop</code>は最後から取り出す。<code>pop</code>は、空のときに<code>None</code>を返す。</li>
+<li><code>sort</code>は、小さい順に並べ替える。小数の<code>Vec</code>には使えない。理由は第8章で説明する。</li>
+<li><code>get</code>は、範囲の外なら<code>None</code>を返す。<code>heights[9]</code>なら、パニックになる。</li>
+</ul>
+<p><code>Vec</code>の持ち主は、中身の持ち主でもある。<code>Vec</code>が片づくときに、中身もすべて片づく。箱ごと片づくので、仕分けは必要ない。</p>
+<p><code>for</code>で回すときは、第4章の3つの渡し方が、そのまま当てはまる。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>書き方</th><th>取り出せるもの</th><th>回した後の<code>Vec</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>for h in &amp;heights</code></td><td>読むための参照</td><td>使える</td></tr>
+<tr><td><code>for h in &amp;mut heights</code></td><td>書くための参照</td><td>使える</td></tr>
+<tr><td><code>for h in heights</code></td><td>値そのもの</td><td>ムーブしたので使えない</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="73-名前で引く"><a class="header" href="#73-名前で引く">7.3 名前で引く</a></h2>
+<p><code>HashMap</code>は、キー(key)と値を組にして入れ、キーで探す。</p>
+<p class="cap"><b>リスト7-2</b>HashMapの操作<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::collections::HashMap;
+
+fn main() {
+    let mut heights = HashMap::new();
+    heights.insert("駅前ビル", 45);
+    heights.insert("図書館", 12);
+    heights.insert("図書館", 15);
+
+    println!("{:?}", heights.get("図書館"));
+    println!("{:?}", heights.get("公園"));
+
+    if let Some(height) = heights.get("駅前ビル") {
+        println!("駅前ビルは{height}m");
+    }
+    println!("{}件", heights.len());
+}</code></pre>
+<pre><code class="language-text">Some(15)
+None
+駅前ビルは45m
+2件
+</code></pre>
+<ul>
+<li><code>insert</code>は、組を入れる。同じキーがあれば、値を置き換える。</li>
+<li><code>get</code>は、値への参照を<code>Option</code>で返す。引き出しがあるとは限らないためである。</li>
+</ul>
+<p>薬屋のたとえには、当てはまらない点がある。引き出しは、壁に並んだ順に見て回れる。<code>HashMap</code>には、決まった順番がない。<code>for</code>で取り出すと、<a href="https://doc.rust-lang.org/std/collections/struct.HashMap.html#method.iter">順番は決まっておらず</a>、実行するたびに変わることもある。Pythonの辞書や、<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map">TypeScriptの<code>Map</code></a>は、入れた順を保つので、ここは大きな違いになる。たまたま順番どおりに出た日が、一番危ない。</p>
+<p>順番が必要なら、<code>Vec</code>に移して<code>sort</code>する。または、キーの順に並べて持つ<code>BTreeMap</code>を使う。使い方は、<code>HashMap</code>とほとんど同じである。</p>
+<p class="cap"><b>リスト7-3</b>キーの順に取り出す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::collections::BTreeMap;
+
+fn main() {
+    let mut heights = BTreeMap::new();
+    heights.insert("tower", 45);
+    heights.insert("library", 12);
+    heights.insert("hall", 30);
+    for (name, height) in &amp;heights {
+        println!("{name}: {height}");
+    }
+}</code></pre>
+<pre><code class="language-text">hall: 30
+library: 12
+tower: 45
+</code></pre>
+<h2 id="74-数える"><a class="header" href="#74-数える">7.4 数える</a></h2>
+<p>ものの数を種類ごとに数えるとき、最初の1つ目では、まだ引き出しがない。「なければ0を入れ、あればその値を使い、1を足す」と書きたい。それを<code>entry</code>が引き受ける。引き出しがなければ作り、あれば使う。気の利く店員である。</p>
+<p class="cap"><b>リスト7-4</b>文字の出現回数を数える<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::collections::BTreeMap;
+
+fn main() {
+    let mut counts = BTreeMap::new();
+    for c in "banana".chars() {
+        *counts.entry(c).or_insert(0) += 1;
+    }
+    println!("{counts:?}");
+}</code></pre>
+<pre><code class="language-text">{'a': 3, 'b': 1, 'n': 2}
+</code></pre>
+<p><a href="https://doc.rust-lang.org/std/collections/hash_map/enum.Entry.html#method.or_insert"><code>or_insert</code>は、その場所の値を書き換えるための参照を返す</a>。だから、<code>*</code>を付けて中身に1を足す。図7-2に流れを示す。<code>HashMap</code>でも、同じように書ける。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch07/entry.svg" alt="引き出しがなければ0を入れ、あればその値を使い、どちらの場合も1を足す"><span class="img-wrapper"><img src="images/ch07/entry.svg" alt="引き出しがなければ0を入れ、あればその値を使い、どちらの場合も1を足す"></span></label></p>
+</div>
+
+<figcaption><b>図7-2</b>entryとor_insertの働き</figcaption>
+</figure>
+<p>数は必要なく、もう出てきたかどうかだけを知りたいときは、<code>HashSet</code>を使う。値を持たず、キーだけを入れる入れ物である。Pythonの<code>set</code>、TypeScriptの<code>Set</code>に近い。</p>
+<p class="cap"><b>リスト7-5</b>2回目に出てきたものを見つける<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::collections::HashSet;
+
+fn main() {
+    let mut seen = HashSet::new();
+    for place in ["駅", "薬屋", "駅", "図書館"] {
+        if !seen.insert(place) {
+            println!("{place}は2回目");
+        }
+    }
+    println!("{}か所 {}", seen.len(), seen.contains("薬屋"));
+}</code></pre>
+<pre><code class="language-text">駅は2回目
+3か所 true
+</code></pre>
+<p><a href="https://doc.rust-lang.org/std/collections/struct.HashSet.html#method.insert"><code>insert</code>は、新しく入れば<code>true</code>を、もう入っていれば<code>false</code>を返す</a>。条件の前の<code>!</code>は、<code>true</code>と<code>false</code>を逆にする記号である。順番が決まっていないのは、<code>HashMap</code>と同じである。順番に並べたいときは、<code>BTreeSet</code>を使う。</p>
+<h2 id="75-エラーe0277の読み方"><a class="header" href="#75-エラーe0277の読み方">7.5 エラーE0277の読み方</a></h2>
+<p>次は、文字列である。<code>Vec</code>のように、番号で1文字を取り出せるだろうか。<code>[0]</code>のように、場所を指す番号を、添字(index)と呼ぶ。</p>
+<p class="cap"><b>リスト7-6</b>文字列に添字を使う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn main() {
+    let name = String::from("駅前ビル");
+    let first = name[0];
+    println!("{first}");
+}</code></pre>
+<p class="cap wide"><b>出力7-1</b>文字列に添字を使ったときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0277]: the type `str` cannot be indexed by `{integer}` <b data-n="1"></b>
+ --&gt; src/main.rs:3:22
+  |
+3 |     let first = name[0];
+  |                      ^ string indices are ranges of `usize` <b data-n="2"></b>
+  |
+  = help: the trait `SliceIndex&lt;str&gt;` is not implemented for `{integer}`
+  = note: you can use `.chars().nth()` or `.bytes().nth()` <b data-n="3"></b>
+          for more information, see chapter 8 in The Book: &lt;https://doc.rust-lang.org/book/ch08-02-strings.html#indexing-into-strings&gt;
+help: `usize` implements trait `SliceIndex&lt;T&gt;`
+ --&gt; /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/core/src/slice/index.rs:179:0
+  |
+  = note: `SliceIndex&lt;[T]&gt;`
+ --&gt; /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/core/src/byte_str/traits.rs:201:0
+  |
+  = note: `SliceIndex&lt;ByteStr&gt;`
+  = note: required for `String` to implement `Index&lt;{integer}&gt;`
+
+For more information about this error, try `rustc --explain E0277`.</pre>
+
+<div class="steps">
+<ol>
+<li><code>str</code>は、整数を添字にできない。</li>
+<li>文字列の添字は、範囲(<code>0..3</code>など)でなければならない。</li>
+<li>代わりに使えるもの。文字で数えるか、バイトで数えるかを選べる。</li>
+</ol>
+</div>
+
+<p>第6章と同じ<a href="https://doc.rust-lang.org/error_codes/E0277.html">E0277</a>で、「その型には、必要な性質がない」という意味である。後半の<code>help</code>から下は、整数で引ける別の型の説明なので、いまは読み飛ばしてよい。</p>
+<p>PythonやTypeScriptなら、<code>name[0]</code>は1文字目の<code>駅</code>を返す。ただし、TypeScriptでは、1文字目が絵文字だと、<code>name[0]</code>は文字の半分だけを返す。<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#utf-16_characters_unicode_code_points_and_grapheme_clusters">文字列を、UTF-16という決まりの16ビットごとに数える</a>からである。</p>
+<p>Rustが<code>name[0]</code>を断るのは、「0番目」が何を指すのかが、はっきりしないためである。「右の人」と言われて、誰から見て右なのかを聞き返すのに近い。3番の助言が、<code>chars</code>と<code>bytes</code>の2つを挙げているのも、同じ理由による。</p>
+<h2 id="76-文字とバイト"><a class="header" href="#76-文字とバイト">7.6 文字とバイト</a></h2>
+<p><code>String</code>の中身は、バイト(byte)の並びである。文字は、<a href="https://doc.rust-lang.org/std/primitive.str.html">UTF-8</a>という決まりで、バイトに置き換えられている。UTF-8では、<a href="https://doc.rust-lang.org/std/primitive.char.html#method.len_utf8">1文字が1バイトから4バイト</a>になる。半角の英数字は1バイト、全角の英数字や、漢字、かなは、ほとんどが3バイトである。</p>
+<p class="cap"><b>リスト7-7</b>文字で数える、バイトで数える<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let name = "駅A館";
+    println!("バイト数 {}", name.len());
+    println!("文字数 {}", name.chars().count());
+    println!("1文字目 {:?}", name.chars().next());
+    for b in name.bytes().take(4) {
+        print!("{b:X} ");
+    }
+    println!();
+}</code></pre>
+<pre><code class="language-text">バイト数 7
+文字数 3
+1文字目 Some('駅')
+E9 A7 85 41 
+</code></pre>
+<p><code>next()</code>は、並びから次の1つを取り出す。<code>take(4)</code>は、最初の4つで止める。どちらも、第9章で詳しく扱う。<code>{b:X}</code>は16進数で、<code>print!</code>は改行せずに表示する。</p>
+<p>図7-3に、文字とバイトの対応を示す。1番のバイトは、<code>駅</code>の途中である。もし<code>name[1]</code>が使えたら、意味のないかけらが出てくることになる。<code>駅</code>を3つに割っても、馬は出てこない。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch07/utf8.svg" alt="駅は3バイト、Aは1バイト、館は3バイトで、合計7バイトになる"><span class="img-wrapper"><img src="images/ch07/utf8.svg" alt="駅は3バイト、Aは1バイト、館は3バイトで、合計7バイトになる"></span></label></p>
+</div>
+
+<figcaption><b>図7-3</b>「駅A館」の文字とバイト</figcaption>
+</figure>
+<p>範囲を使った<code>&amp;name[0..3]</code>は書ける。ただし、文字の切れ目でない位置を指すと、パニックになる。位置は、第4章の<code>char_indices()</code>や、<code>find</code>などの関数から受け取るとよい。</p>
+<h2 id="77-見た目の1文字"><a class="header" href="#77-見た目の1文字">7.7 見た目の1文字</a></h2>
+<p><code>chars</code>で数えれば、見た目の文字数になるのだろうか。そうとは限らない。</p>
+<p class="cap"><b>リスト7-8</b>見た目の1文字を、charsで数える<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let texts = ["が", "か\u{3099}", "👨‍👩‍👧"];
+    for text in texts {
+        println!("{text}: {}文字 {}バイト", text.chars().count(), text.len());
+    }
+    println!("{}", texts[0] == texts[1]);
+}</code></pre>
+<pre><code class="language-text">が: 1文字 3バイト
+が: 2文字 6バイト
+👨‍👩‍👧: 5文字 18バイト
+false
+</code></pre>
+<p>1つ目と2つ目の「が」は、見た目が同じでも、中身が違う。2つ目は、「か」と、濁点を表す文字の組み合わせである。<code>\u{3099}</code>は、番号で文字を書く方法である。3つ目の家族の絵文字は、3人の絵文字を、つなぎの文字で結んだものである。家族を1と数えるか、3と数えるか、つなぎも入れて5と数えるかは、聞く相手による。</p>
+<p><a href="https://doc.rust-lang.org/std/primitive.char.html"><code>char</code>が表すのは、文字に付けられた番号1つ分</a>である。人が1文字と感じるまとまりとは、必ずしも一致しない。見た目の文字数が必要なときは、専用のクレート(ライブラリ)を使う。</p>
+<p>ファイル名や地名を比べて、「同じに見えるのに一致しない」ときは、見た目が同じでも中身の違う文字があることを、思い出すとよい。</p>
+<h2 id="78-文字列を組み立てる"><a class="header" href="#78-文字列を組み立てる">7.8 文字列を組み立てる</a></h2>
+<p><code>String</code>を作る方法を、まとめておく。</p>
+<p class="cap"><b>リスト7-9</b>文字列を組み立てる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let mut text = String::new();
+    text.push_str("駅前");
+    text.push('A');
+    text += "館";
+    println!("{text}");
+
+    let line = format!("{text},{}", 45);
+    println!("{line}");
+
+    let parts: Vec&lt;&amp;str&gt; = line.split(',').collect();
+    println!("{parts:?}");
+    println!("{}", parts.join("と"));
+}</code></pre>
+<pre><code class="language-text">駅前A館
+駅前A館,45
+["駅前A館", "45"]
+駅前A館と45
+</code></pre>
+<ul>
+<li><code>push_str</code>は文字列を、<code>push</code>は1文字を、後ろに足す。<code>+=</code>も使える。</li>
+<li><code>split</code>は、区切りの文字で分ける。<code>collect()</code>は、結果を<code>Vec</code>に集める。第9章で詳しく扱う。</li>
+<li><code>join</code>は、間に文字を挟んでつなげる。</li>
+</ul>
+<p><code>split</code>で得られる<code>&amp;str</code>は、元の文字列の一部を借りたものである。元の文字列より長く残したいときは、<code>String::from</code>で複製して、持ち主になる。図書館の本に付せんを貼るのをやめて、自分の1冊を買うのである。</p>
+<section class="column">
+<h2 id="手間のかかる処理を隠さない"><a class="header" href="#手間のかかる処理を隠さない">手間のかかる処理を隠さない</a></h2>
+<p><code>String</code>を別の変数に渡すと、番地と長さと容量だけが移る。中身が1文字でも、本1冊分でも、手間は変わらない。Rustは、<a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#variables-and-data-interacting-with-move">中身を全部写すことを、自動では決して行わない</a>と決めている。写すときは、<code>clone</code>と書く。手間のかかる場所は、<code>clone</code>という文字を探せば見つかる。</p>
+<p><code>name[0]</code>を断る理由にも、同じ考えがある。添字を使う人は、どこを指しても一瞬で終わると思っている。ところが、UTF-8の文字列から100番の文字を探すには、<a href="https://doc.rust-lang.org/book/ch08-02-strings.html#indexing-into-strings">先頭から順に数えなければならない</a>。Rustでは、<code>chars().nth(100)</code>と書く(番号は0から数える)。順に進んでいくことが、書き方に表れる。</p>
+<p>Pythonは、別の道を選んだ。<code>name[100]</code>が一瞬で終わるように、<a href="https://peps.python.org/pep-0393/">文字列の中で一番大きな文字に合わせて、どの文字も同じ幅で持つ</a>。便利な代わりに、英字だけの長い文章に絵文字を1つ加えると、文字列の全体が1文字4バイトになる。そのことは、コードからは見えない。</p>
+<p>どちらかが間違っているのではない。Pythonは手間を引き受けて隠し、Rustは手間を見せて、書く人に選んでもらう。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>演習は、<code>exercises/ch07/src/lib.rs</code>に書く。テストは、ターミナルで<code>exercises</code>フォルダに移って実行する。</p>
+<p>7日目の分は、演習1と演習2である。演習3は、時間の余った日に解けばよい。</p>
+<div class="exercise">
+<h3 id="演習1基本-文字数とバイト数"><a class="header" href="#演習1基本-文字数とバイト数">演習1(基本) 文字数とバイト数</a></h3>
+<p>文字列を受け取り、<code>char</code>の数とバイト数を、<code>(文字数, バイト数)</code>の組で返す関数<code>lengths</code>を書いてみよう。</p>
+<pre><code class="language-bash">cargo test -p ch07 --test ex1
+</code></pre>
+<p>書く前に、<code>駅前A館</code>の答えを予想してみよう。</p>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>7.6節で、同じ文字列を2通りの方法で数えている。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>len()</code>と、<code>chars()</code>と、<code>count()</code>を使う。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">(/* 文字数 */, /* バイト数 */)</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2応用-単語を数える"><a class="header" href="#演習2応用-単語を数える">演習2(応用) 単語を数える</a></h3>
+<p>空白で区切られた文章を受け取り、単語ごとの出現回数を返す関数<code>count_words</code>を書いてみよう。空白が続いていても、改行が混ざっていてもよい。</p>
+<pre><code class="language-bash">cargo test -p ch07 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>文章を単語に分け、1つずつ数えていく。数え方は、リスト7-4と同じである。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>split_whitespace()</code>は、続いた空白や改行をまとめて区切りとして扱う。<code>split(' ')</code>との違いを試してみよう。</p>
+<p>返す型のキーは<code>String</code>なので、<code>&amp;str</code>から作る必要がある。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let mut counts = HashMap::new();
+for word in /* 単語に分ける */ {
+    *counts.entry(/* キー */).or_insert(/* 最初の値 */) += 1;
+}
+counts</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3挑戦-用途別の件数"><a class="header" href="#演習3挑戦-用途別の件数">演習3(挑戦) 用途別の件数</a></h3>
+<p>建物の一覧を受け取り、用途ごとの件数を返す関数<code>count_by_usage</code>を書いてみよう。</p>
+<ul>
+<li>用途が<code>None</code>の建物は、<code>不明</code>として数える。</li>
+<li>結果は、<code>(用途, 件数)</code>の<code>Vec</code>にして、<code>sort</code>の順に並べる。</li>
+</ul>
+<pre><code class="language-bash">cargo test -p ch07 --test ex3
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>2つの段階に分ける。まず<code>HashMap</code>で数え、次に<code>Vec</code>へ移して並べ替える。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>building.usage</code>は借りているので、中の<code>String</code>をそのまま取り出すことはできない。第5章の<code>height</code>をそのまま返せたのは、中の<code>u32</code>が<code>Copy</code>だからである。<code>match &amp;building.usage</code>とすれば、中身を参照で見られる。</p>
+<p>組(タプル)の<code>Vec</code>も、<code>sort()</code>で並べ替えられる。1つ目の値から順に比べる。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let mut counts: HashMap&lt;String, u32&gt; = HashMap::new();
+for building in buildings {
+    let usage = match &amp;building.usage {
+        Some(usage) =&gt; /* 自分の文字列にする */,
+        None =&gt; /* 不明 */,
+    };
+    /* 数える */
+}
+
+let mut result = Vec::new();
+for (usage, count) in counts {
+    /* resultに足す */
+}
+/* 並べ替えて返す */</code></pre>
+</details>
+</div>
+
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li>順番に並べるなら<code>Vec</code>、キーで探すなら<code>HashMap</code>を使う。<code>HashMap</code>の順番は決まっていない。</li>
+<li>数えるときは<code>entry</code>と<code>or_insert</code>を、重なりを調べるときは<code>HashSet</code>を使う。</li>
+<li><code>String</code>の中身は、UTF-8のバイトの並びである。<code>len()</code>はバイト数、<code>chars().count()</code>は<code>char</code>の数を返す。</li>
+<li>見た目の1文字が、2つ以上の<code>char</code>でできていることがある。</li>
+</ul>
+<p>次の第8章では、型が違っても、同じように扱えるようにする方法を学ぶ。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch08-00-common-collections.html">8 Common Collections</a></p>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>まねをして、用紙にも名札を付けた。記録係は用もないのに、花屋の用紙を3回出した。</p>
+<p>「花屋に、困りごとなんてあるんですか」</p>
+<p>「1つだけあります」</p>
+<p>記録係は用紙をそっと戻した。</p>
+<p>「満月の夜にしか、開かないことです」</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n07.svg" alt="夜の街。薬屋に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n07.svg" alt="夜の街。薬屋に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch06.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch08.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch06.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch08.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

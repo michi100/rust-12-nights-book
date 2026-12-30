@@ -1,0 +1,767 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第12章 灯台の記録帳を作る - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第12章-灯台の記録帳を作る"><a class="header" href="#第12章-灯台の記録帳を作る">第12章 灯台の記録帳を作る</a></h1>
+<div class="opening">
+<p>「はじめまして。お困りですか」</p>
+<p>「はい。一緒に花屋へ行こうと誘ってくれた人が、忘れてしまって」</p>
+<p>わたしが「2人のこと」の用紙を渡すと、記録係は自分の字を、指でたどるように読んだ。丸い月を見上げたときには、もう立ち上がっていた。</p>
+<p>いつもの空き地に、今夜は明かりがあった。小さな花屋の店先で、白い花が月の光を浴びて咲いている。記録係は1本取っては戻し、また取っては戻し、ようやく2本選ぶと、1本をわたしにくれた。</p>
+<p>花を持ったまま、灯台に上った。棚に街の家の用紙が並んでいる。わたしは端の隙間を指した。</p>
+<p>「1軒だけ、足りません。あなたの家です」</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch12/dawn.svg" alt="夜明けの灯台。左の街には色があり、右の街は、設計図の線だけになっている。灯台と、棚に並んだ用紙だけは、色が残っている。棚の端に、1枚分の隙間がある"><span class="img-wrapper"><img src="images/ch12/dawn.svg" alt="夜明けの灯台。左の街には色があり、右の街は、設計図の線だけになっている。灯台と、棚に並んだ用紙だけは、色が残っている。棚の端に、1枚分の隙間がある"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>記録係は、約束を思い出したわけではない。自分の字で書いてある用紙を読み、その続きから始めた。</p>
+<p>朝になると忘れる記録係は、動かすたびに初めから始まるプログラムに、灯台の棚は、ファイルにあたる。プログラムが終わると、変数は全部片づく。ファイルに書き出したものは残る。ただし、次に動かしたプログラムが、ひとりでに思い出すわけではない。読み込むコードを書いて、初めて続きになる。</p>
+<p>第0章のリスト0-1は、何度動かしても「1回目の来訪」と表示した。この章では、来た人をファイルに書き残し、次に動かしたときに読む道具を作る。リスト0-1には表示できなかった「2回目の来訪」を、今日、表示する。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li>いくつものファイルに分かれたコードを、データの流れに沿って読める。</li>
+<li>ファイルを読み、書き足す道具を仕上げられる。</li>
+<li>前に動かしたときの続きから始める方法を、説明できる。</li>
+</ul>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章だけは、<code>rust_12_nights</code>を使わない。道具の大部分は、<code>book-code</code>の<code>exercises/ch12</code>に書いてある。</p>
+<pre class="tree">exercises/ch12
+├── Cargo.toml        借りる部品の一覧
+├── examples          srcの関数を使う、別の小さなコマンド
+├── src
+│   ├── main.rs       コマンドの入り口
+│   ├── lib.rs        モジュールの一覧
+│   ├── <b>record.rs</b>     用紙1枚を表す型(演習1)
+│   ├── <b>search.rs</b>     用紙の束から探す(演習2)
+│   ├── <b>store.rs</b>      ファイルを読み書きする(演習3、演習5)
+│   └── format.rs     人が読む形で書き出す(演習4)
+└── tests             演習のテスト</pre>
+
+<p>12日目に書くのは、<code>record.rs</code>、<code>search.rs</code>、<code>store.rs</code>の関数を、1つずつである。残りの<code>todo!()</code>は、13日目からの課題で、12日目の道具からは呼ばれない。<code>todo!()</code>がある間は、使っていない引数の警告が出るが、気にしなくてよい。コマンドは、どれも<code>exercises</code>フォルダで実行する。</p>
+<h2 id="121-作るもの"><a class="header" href="#121-作るもの">12.1 作るもの</a></h2>
+<p>作るのは、<code>logbook</code>というコマンドである。英語で、航海日誌や記録帳を指す。来た人の名前を渡すと、あいさつをして、来たことを記録する。</p>
+<pre><code class="language-bash">logbook 旅人 --note "また来ます"
+</code></pre>
+<pre><code class="language-text">はじめまして、旅人さん。1回目の来訪です
+</code></pre>
+<p><code>--note</code>の後には、次に来たときのために書き残す言葉を書く。なくてもよい。作っている間は、<code>logbook</code>の代わりに<code>cargo run -p ch12 --</code>と書いて動かす。終わりの<code>--</code>は、「ここから先は、<code>cargo</code>ではなく、動かすプログラムに渡す」という印である。</p>
+<p>ここまでなら、リスト0-1と変わらない。違いが出るのは、2回目に動かしたときである。何と表示されるかは、12.7節で確かめる。</p>
+<p>記録は、<code>logbook.csv</code>というファイルに残す。1行が用紙1枚で、最初のカンマの左が名前、右が書き残した言葉である。ほかのファイルに残すときは、<code>--file</code>で場所を渡す。</p>
+<pre><code class="language-text">旅人,また来ます
+パン屋,
+旅人,
+</code></pre>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch12/flow.svg" alt="logbook.csvを1行ずつ読んで用紙の束にし、来た回数を数えてあいさつする。今夜の用紙は、ファイルに1行書き足す"><span class="img-wrapper"><img src="images/ch12/flow.svg" alt="logbook.csvを1行ずつ読んで用紙の束にし、来た回数を数えてあいさつする。今夜の用紙は、ファイルに1行書き足す"></span></label></p>
+</div>
+
+<figcaption><b>図12-1</b>データの流れと、担当するファイル</figcaption>
+</figure>
+<p>プログラムの中では、用紙1枚を<code>Record</code>という型で表す。</p>
+<p class="cap"><b>リスト12-1</b>用紙1枚を表す型<span class="do">src/record.rs<i>読むだけ</i></span></p>
+
+<pre><code class="language-rust ignore">pub struct Record {
+    pub name: String,
+    /// 書き残した言葉。なければ`None`にする。
+    pub note: Option&lt;String&gt;,
+}</code></pre>
+<p>図12-1のとおり、ファイルと数える処理の間には、<code>Record</code>の束がある。<code>store.rs</code>は、回数の数え方を知らない。<code>search.rs</code>は、用紙がどこから来たのかを知らない。片方を変えても、もう片方は変えずに済む。</p>
+<h2 id="122-ファイルの分け方"><a class="header" href="#122-ファイルの分け方">12.2 ファイルの分け方</a></h2>
+<p>これまでは、1つのファイルに全部を書いてきた。<code>logbook</code>は、全部で約250行ある。1つのファイルに詰めると、目当ての関数を探すのが、だんだん面倒になる。そこで、仕事ごとにファイルを分ける。分けた1つずつを、モジュール(module)と呼ぶ。</p>
+<p>使うモジュールは、<code>src/lib.rs</code>に並べる。</p>
+<p class="cap"><b>リスト12-2</b>モジュールを並べる<span class="do">src/lib.rs<i>読むだけ</i></span></p>
+
+<pre><code class="language-rust ignore">pub mod format;
+pub mod record;
+pub mod search;
+pub mod store;</code></pre>
+<p><code>mod record</code>と書くと、<a href="https://doc.rust-lang.org/book/ch07-05-separating-modules-into-different-files.html">コンパイラは<code>src/record.rs</code>を探し、<code>record</code>というモジュールとして読み込む</a>。ファイルを置いただけでは、読み込まれない。名簿に名前を書いて、初めて仲間に入る。</p>
+<p><code>lib.rs</code>と、そこに並べたモジュールは、まとめてコンパイルされる。このまとまりを、クレート(crate)と呼ぶ。このクレートの名前は、<code>ch12</code>である。分けたファイルどうしは、次の書き方でつなぐ。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>書き方</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pub fn visits</code></td><td>ほかのモジュールからも呼べる</td></tr>
+<tr><td><code>use crate::record::Record;</code></td><td><code>record.rs</code>の<code>Record</code>を使う</td></tr>
+<tr><td><code>use crate::record::{self, Record};</code></td><td><code>record</code>と、その中の<code>Record</code>を使う</td></tr>
+<tr><td><code>use ch12::search;</code></td><td><code>main.rs</code>から、<code>search</code>を使う</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>pub</code>のない関数は、そのモジュールの中でしか呼べない。<code>logbook</code>では、1つのファイルが1つのモジュールなので、ほかのファイルからは呼べない。<code>visits</code>の<code>pub</code>を消すと、<code>main.rs</code>が<a href="https://doc.rust-lang.org/error_codes/E0603.html">E0603</a>で止まる。外に見せるものを減らしておけば、残りは、ほかのファイルを気にせずに書き換えられる。</p>
+<p><code>main.rs</code>が、<code>crate::</code>ではなく<code>ch12::</code>と書くのは、<a href="https://doc.rust-lang.org/book/ch07-01-packages-and-crates.html"><code>main.rs</code>と<code>lib.rs</code>が、別々のクレートになる</a>ためである。<code>main.rs</code>は、<code>ch12</code>という店に来た、1人目の客である。12.8節では、2人目の客が来る。</p>
+<h2 id="123-部品を借りる"><a class="header" href="#123-部品を借りる">12.3 部品を借りる</a></h2>
+<p>コマンドに渡した言葉は、標準ライブラリの<a href="https://doc.rust-lang.org/std/env/fn.args.html"><code>std::env::args</code></a>で受け取れる。しかし、<code>--note</code>の後ろが書き残す言葉だと読み解くのも、使い方の説明を出すのも、自分で書くことになる。そこで、ほかの人が公開しているクレートを借りる。公開されたクレートは<a href="https://crates.io/">crates.io</a>に集まっていて、<code>cargo add 名前</code>で加えられる。</p>
+<p><code>exercises/ch12</code>には、次の2つを加えてある。自分で加える必要はない。初めてコンパイルするときに、<code>cargo</code>がダウンロードする。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>クレート</th><th>役目</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://docs.rs/clap/latest/clap/"><code>clap</code></a></td><td>コマンドの引数を読む</td></tr>
+<tr><td><a href="https://docs.rs/anyhow/latest/anyhow/"><code>anyhow</code></a></td><td>いろいろなエラーを、まとめて扱う</td></tr>
+</tbody>
+</table>
+</div>
+<p>加えた名前は<code>Cargo.toml</code>に、実際に使った版は<code>Cargo.lock</code>に書かれる。<a href="https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html"><code>Cargo.lock</code>があれば、別の日に、別のパソコンで作っても、同じ版の部品が使われる</a>。消さないでおく。</p>
+<p><code>anyhow</code>は、第6章で<code>From</code>を使って書いたエラーの変換を、たいていのエラー型に用意してくれる。戻り値を<code>anyhow::Result&lt;T&gt;</code>にすれば、ファイルのエラーも、数の変換のエラーも、<code>?</code>で渡せる。よく使うのは、次の3つである。</p>
+<ul>
+<li><code>.context("説明")?</code>は、エラーに説明を足して渡す。<code>Option</code>にも使え、<code>None</code>をエラーに変える。</li>
+<li><code>.with_context(|| format!(…))?</code>も同じで、説明の文を、エラーになったときだけ作る。</li>
+<li><code>bail!("説明")</code>は、その場でエラーを返す。</li>
+</ul>
+<p>第6章では、エラー型を自分で作った。エラーを受け取った関数が、その種類によって動きを変えるなら、そのほうがよい。<code>logbook</code>では、人が読んで直すための文があれば足りるので、<code>anyhow</code>を使う。</p>
+<h2 id="124-1行を読む"><a class="header" href="#124-1行を読む">12.4 1行を読む</a></h2>
+<p>用紙を1行の文字列にする処理は、<code>record.rs</code>に書いてある。第6章でエラー型に付けたのと同じ、<code>Display</code>である。<code>println!</code>や<code>format!</code>の<code>{record}</code>が、<code>旅人,また来ます</code>になる。ここで書くのは、その逆である。1行の文字列を、<code>Record</code>に戻す。</p>
+<p>ファイルの中身は、<code>logbook</code>が書いたとおりとは限らない。エディタで開いて、直した人がいるかもしれない。<code>--file</code>に、別のファイルを渡したのかもしれない。だから、入力は疑う。</p>
+<p>一番困るのは、読めない行を、黙って飛ばすことである。3回目に来た人に、「2回目の来訪です」と言ってしまう。間違った数は、正しい数と同じ顔をして出てくる。読めない行があったら、そこで止めて、何が書いてあったのかを知らせる。</p>
+<p>中身を確かめるのは、完成している<code>Record::new(名前, 言葉)</code>である。前後の空白を取り除き、言葉が空なら、<code>note</code>を<code>None</code>にする。名前が空のとき、名前にカンマが入っているとき、どちらかに改行が入っているときは、エラーを返す。カンマは、名前の終わりの印だからである。改行は、1枚の終わりの印だからである。</p>
+<div class="exercise">
+<h3 id="演習1基本-用紙を1枚読む"><a class="header" href="#演習1基本-用紙を1枚読む">演習1(基本) 用紙を1枚読む</a></h3>
+<p><code>src/record.rs</code>の<code>parse</code>を書いてみよう。</p>
+<pre class="tree">exercises/ch12/src
+├── main.rs
+├── <b>record.rs</b>     parseを書く
+├── search.rs
+└── store.rs</pre>
+
+<p>「名前,書き残した言葉」の1行を受け取り、<code>Record</code>を返す。</p>
+<ul>
+<li>最初のカンマで、名前と言葉に分ける。言葉の中には、カンマがあってもよい。</li>
+<li>カンマがなければ、エラーを返す。説明の文に、読めなかった行を入れる。</li>
+<li>名前や言葉が正しいかどうかは、<code>Record::new</code>に任せる。</li>
+</ul>
+<pre><code class="language-bash">cargo test -p ch12 --test ex1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>することは、2つある。1行を分けることと、分けた2つから用紙を作ることである。<code>Record::new</code>も<code>Result&lt;Record&gt;</code>を返すので、最後にそのまま返せる。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<ul>
+<li><code>line.split_once(',')</code>は、最初のカンマで分けた2つを、<code>Option&lt;(&amp;str, &amp;str)&gt;</code>で返す。</li>
+<li><code>None</code>のときに抜けるには、第5章の<code>let else</code>と、<code>bail!</code>を使う。</li>
+<li><code>bail!</code>の文には、<code>println!</code>と同じように、<code>{line:?}</code>と書ける。<code>:?</code>を付けると、行が<code>"</code>で囲まれるので、空の行や、余計な空白にも気づける。</li>
+</ul>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let Some((name, note)) = /* 最初のカンマで分ける */ else {
+    /* 読めなかった行を説明に入れて、エラーを返す */
+};
+/* 分けた2つを渡して、用紙を作る */</code></pre>
+</details>
+</div>
+
+<h2 id="125-来た回数を数える"><a class="header" href="#125-来た回数を数える">12.5 来た回数を数える</a></h2>
+<p>用紙の束を調べる関数は、<code>search.rs</code>に2つある。1つは完成している。名前の合う人が、最後に書き残した言葉を返す。</p>
+<p class="cap"><b>リスト12-3</b>最後に書き残した言葉を探す<span class="do">src/search.rs<i>読むだけ</i></span></p>
+
+<pre><code class="language-rust ignore">pub fn last_note&lt;'a&gt;(records: &amp;'a [Record], name: &amp;str) -&gt; Option&lt;&amp;'a str&gt; {
+    // 新しい用紙ほど、後ろにある。後ろから見て、最初に見つけた言葉を返す。
+    for record in records.iter().rev() {
+        if record.name == name &amp;&amp; record.note.is_some() {
+            return record.note.as_deref();
+        }
+    }
+    None
+}</code></pre>
+<ul>
+<li><code>rev()</code>を付けると、後ろから順に取り出す。</li>
+<li><a href="https://doc.rust-lang.org/std/option/enum.Option.html#method.as_deref"><code>as_deref()</code></a>は、<code>Option&lt;String&gt;</code>の中の文字列を借りて、<code>Option&lt;&amp;str&gt;</code>にする。</li>
+<li><code>'a</code>は、第10章で読んだライフタイムの注釈である。返す言葉は、<code>records</code>の中の文字列を借りている。<code>name</code>からは借りていない。だから、<code>records</code>と戻り値だけに付けてある。</li>
+</ul>
+<p>もう1つの、来た回数を数える関数を書く。</p>
+<div class="exercise">
+<h3 id="演習2基本-来た回数を数える"><a class="header" href="#演習2基本-来た回数を数える">演習2(基本) 来た回数を数える</a></h3>
+<p><code>src/search.rs</code>の<code>visits</code>を書いてみよう。</p>
+<pre class="tree">exercises/ch12/src
+├── main.rs
+├── record.rs
+├── <b>search.rs</b>     visitsを書く
+└── store.rs</pre>
+
+<p>用紙の束と名前を受け取り、その名前の用紙が何枚あるかを返す。「旅人」と「旅人の友人」は、別の人である。</p>
+<pre><code class="language-bash">cargo test -p ch12 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p><code>for</code>でも、イテレータでも書ける。イテレータなら、「名前が同じものだけを残す」「残りを数える」の2段になる。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>残すのは<code>filter</code>、数えるのは<code>count</code>である。<code>record.name</code>は<code>String</code>、<code>name</code>は<code>&amp;str</code>だが、<code>==</code>でそのまま比べられる。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">records.iter()
+    .filter(|record| /* 名前が同じ */)
+    /* 数える */</code></pre>
+</details>
+</div>
+
+<h2 id="126-ファイルに残す"><a class="header" href="#126-ファイルに残す">12.6 ファイルに残す</a></h2>
+<p>残りは、ファイルを読み書きする<code>store.rs</code>である。読む関数は、完成している。</p>
+<p class="cap"><b>リスト12-4</b>ファイルの用紙を、全部読む<span class="do">src/store.rs<i>読むだけ</i></span></p>
+
+<pre><code class="language-rust ignore">pub fn load(path: &amp;Path) -&gt; Result&lt;Vec&lt;Record&gt;&gt; {
+    let text = match fs::read_to_string(path) {
+        Ok(text) =&gt; text,
+        Err(error) if error.kind() == ErrorKind::NotFound =&gt; String::new(),
+        Err(error) =&gt; bail!("{}を読めない: {error}", path.display()),
+    };
+
+    let mut records = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        let place = || format!("{}の{}行目を読めない", path.display(), i + 1);
+        records.push(record::parse(line).with_context(place)?);
+    }
+    Ok(records)
+}</code></pre>
+<p>引数の<code>&amp;Path</code>は、借りているファイルの場所である。場所の持ち主になる型は<a href="https://doc.rust-lang.org/std/path/struct.PathBuf.html"><code>PathBuf</code></a>で、<code>&amp;str</code>と<code>String</code>の関係と同じである。表示するときは、<code>display()</code>を使う。</p>
+<p><a href="https://doc.rust-lang.org/std/fs/fn.read_to_string.html"><code>fs::read_to_string</code></a>は、ファイルの全体を、1つの<code>String</code>に読み込む。30文字の行が1万行あっても、1メガバイトに届かないので、記録帳にはこれで足りる。もっと大きなファイルなら、<a href="https://doc.rust-lang.org/std/io/trait.BufRead.html#method.lines"><code>BufReader</code>の<code>lines</code></a>で、1行ずつ読む。</p>
+<p><code>match</code>の2つ目の枝を見てほしい。初めて動かす夜には、まだファイルがない。それは失敗ではなく、棚が空なのと同じである。そこで、<a href="https://doc.rust-lang.org/std/io/enum.ErrorKind.html#variant.NotFound">ファイルが見つからないことを表す<code>NotFound</code></a>のときだけ、空の文字列にする。ほかの失敗は、エラーとして返す。ファイルがあるのに読めないときまで空として扱うと、何度も来た人に「はじめまして」と言ってしまう。</p>
+<p>読めない行があると、次のように表示される。どのファイルの、何行目が、なぜ読めないのかが分かる。</p>
+<pre><code class="language-text">Error: logbook.csvの3行目を読めない
+
+Caused by:
+    カンマがない: "カンマのない行"
+</code></pre>
+<h3 id="作り直すと消える"><a class="header" href="#作り直すと消える">作り直すと、消える</a></h3>
+<p>次は、書く番である。ファイルに書く方法を調べると、たいてい、<code>File::create</code>が初めに出てくる。使ってみると、2回目に動かしたときには、「2回目の来訪です」と出る。できたように見える。ところが、3回目に動かしても、4回目に動かしても、「2回目の来訪です」と出る。</p>
+<p><a href="https://doc.rust-lang.org/std/fs/struct.File.html#method.create"><code>File::create</code>は、ファイルがなければ作り、あれば中身を空にする</a>。図12-2のように、書くたびに、前の記録が消える。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch12/append.svg" alt="File::createで開くと、ファイルにはいつも最後の1枚しか残らない。append(true)で開くと、1枚ずつ増えていく"><span class="img-wrapper"><img src="images/ch12/append.svg" alt="File::createで開くと、ファイルにはいつも最後の1枚しか残らない。append(true)で開くと、1枚ずつ増えていく"></span></label></p>
+</div>
+
+<figcaption><b>図12-2</b>作り直すのと、書き足すのとの違い</figcaption>
+</figure>
+<p>「1回目」の次は、「2回目」から出られなくなった。コンパイラは、何も言わない。空にしてから書きたいときもあるので、エラーにはできないのである。複製だけを直していた、第0章のリスト0-2と同じで、人が見つけるしかない。2回で満足せず、3回目も動かしてみるとよい。演習3のテストも、<code>logbook</code>を3回続けて動かす。</p>
+<p>終わりに書き足すには、<code>std::fs</code>にある<a href="https://doc.rust-lang.org/std/fs/struct.OpenOptions.html"><code>OpenOptions</code></a>で、ファイルの開き方を選ぶ。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>書き方</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OpenOptions::new()</code></td><td>開き方を選び始める</td></tr>
+<tr><td><code>.create(true)</code></td><td>ファイルがなければ、作る</td></tr>
+<tr><td><code>.append(true)</code></td><td>終わりに書き足す</td></tr>
+<tr><td><code>.open(path)</code></td><td>選んだ開き方で開き、<code>Result</code>を返す</td></tr>
+</tbody>
+</table>
+</div>
+<div class="exercise">
+<h3 id="演習3応用-1枚を書き足す"><a class="header" href="#演習3応用-1枚を書き足す">演習3(応用) 1枚を書き足す</a></h3>
+<p><code>src/store.rs</code>の<code>append</code>を書いてみよう。</p>
+<pre class="tree">exercises/ch12/src
+├── main.rs
+├── record.rs
+├── search.rs
+└── <b>store.rs</b>      appendを書く</pre>
+
+<p>ファイルを開き、用紙を1行にして、終わりに書き足す。ファイルがなければ作る。開けないときは、どのファイルの話かが分かる説明を、エラーに足す。<code>use</code>の行も、必要な分を書き足す。</p>
+<pre><code class="language-bash">cargo test -p ch12 --test ex3
+</code></pre>
+<p>このテストは、<code>logbook</code>を実際に動かす。通らないときは、演習1と演習2のテストが通るかを、先に確かめる。</p>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>開いて、書く。どちらも失敗することがあるので、<code>?</code>を付ける。開き方は、<code>OpenOptions</code>の書き方の表と同じ順に並べればよい。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<ul>
+<li>説明を足すのは、リスト12-4と同じ<code>with_context</code>である。</li>
+<li><code>writeln!(file, "{record}")?</code>で、1行と改行を書ける。使い方は<code>println!</code>と同じで、書く先と、<code>Result</code>が返る点が違う。</li>
+<li><code>writeln!</code>でファイルに書くには、<code>std::io::Write</code>というトレイトが必要である。トレイトも<code>use</code>に書くと、使えるようになる。</li>
+</ul>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let mut file = OpenOptions::new()
+    /* なければ作る */
+    /* 終わりに書き足す */
+    .open(path)
+    /* 失敗したら、どのファイルの話かを足す */?;
+/* 用紙の1行と、改行を書く */
+Ok(())</code></pre>
+</details>
+</div>
+
+<h2 id="127-2回目の来訪"><a class="header" href="#127-2回目の来訪">12.7 2回目の来訪</a></h2>
+<p>関数がそろったので、<code>src/main.rs</code>を開いてみよう。引数は、<code>struct</code>に書いてある。</p>
+<p class="cap"><b>リスト12-5</b>コマンドの引数<span class="do">src/main.rs<i>読むだけ</i></span></p>
+
+<pre><code class="language-rust ignore">#[derive(Parser)]
+#[command(name = "logbook")]
+struct Args {
+    /// 来た人の名前
+    name: String,
+
+    /// 次に来たときのために、書き残す言葉
+    #[arg(short, long)]
+    note: Option&lt;String&gt;,
+
+    /// 記録を置くファイル
+    #[arg(short, long, default_value = "logbook.csv")]
+    file: PathBuf,
+}</code></pre>
+<p><code>#[derive(Parser)]</code>を付けると、<code>clap</code>が、引数を読む処理と、<code>///</code>の文を使った<code>--help</code>の説明を作ってくれる。<code>#[arg(short, long)]</code>を付けた<code>note</code>は、<code>-n</code>か<code>--note</code>で渡す。<code>Option</code>なので、なくてもよい。<code>#[arg]</code>のない<code>name</code>は、値だけを書く。</p>
+<p><code>main</code>は、棚の用紙を読み、今夜の1枚を書き足し、最後にあいさつをする。</p>
+<p class="cap"><b>リスト12-6</b>読んで、書き足して、あいさつする<span class="do">src/main.rs<i>読むだけ</i></span></p>
+
+<pre><code class="language-rust ignore">fn main() -&gt; Result&lt;()&gt; {
+    let args = Args::parse();
+    let record = Record::new(&amp;args.name, &amp;args.note.unwrap_or_default())?;
+
+    let records = store::load(&amp;args.file)?;
+    store::append(&amp;args.file, &amp;record)?;
+
+    // recordsは書き足す前に読んだので、今夜の分を足す。
+    let count = search::visits(&amp;records, &amp;record.name) + 1;
+    let hello = match count {
+        1 =&gt; "はじめまして",
+        _ =&gt; "おかえりなさい",
+    };
+    println!("{hello}、{}さん。{count}回目の来訪です", record.name);
+    if let Some(note) = search::last_note(&amp;records, &amp;record.name) {
+        println!("書き残した言葉: {note}");
+    }
+    Ok(())
+}</code></pre>
+<p><code>unwrap_or_default()</code>は、<code>note</code>が<code>None</code>なら、空の文字列にする。あいさつを最後にしたのは、書けなかったのに「来訪です」と言わないためである。</p>
+<p>それでは、動かしてみよう。<code>旅人</code>の所は、自分の名前に替えるとよい。</p>
+<pre><code class="language-bash">cargo run -p ch12 -- 旅人 --note "12日目まで来た"
+</code></pre>
+<pre><code class="language-text">はじめまして、旅人さん。1回目の来訪です
+</code></pre>
+<p>プログラムは、もう終わっている。<code>main</code>の変数は、全部片づいた。もう一度、同じ名前で動かす。今度は、何も書き残さなくてよい。</p>
+<pre><code class="language-bash">cargo run -p ch12 -- 旅人
+</code></pre>
+<pre><code class="language-text">おかえりなさい、旅人さん。2回目の来訪です
+書き残した言葉: 12日目まで来た
+</code></pre>
+<p>2回目になった。メモリには、前の実行のことが、何も残っていない。それでも、ファイルを読めば、続きから始められる。<code>cat logbook.csv</code>で、中身を見てみよう。</p>
+<pre><code class="language-text">旅人,12日目まで来た
+旅人,
+</code></pre>
+<p>残っていたのは、これだけである。明日動かしても、パソコンの電源を入れ直しても、3回目から始まる。エディタで直してもよい。そのときは、最後の行の終わりにも、改行を残しておく。改行がないと、次の1枚が、同じ行につながってしまう。</p>
+<p><code>logbook</code>という名前で呼び出したくなったら、<code>exercises</code>フォルダで<code>cargo install --path ch12 --locked</code>を実行する。<a href="https://doc.rust-lang.org/cargo/commands/cargo-install.html"><code>~/.cargo/bin</code>にコマンドが入り</a>、どのフォルダからでも使える。<code>logbook.csv</code>は、コマンドを実行したフォルダに作られるので、いつも同じ記録帳を使うなら、<code>--file ~/logbook.csv</code>のように場所を渡す。コマンドを消すときは、クレートの名前を使い、<code>cargo uninstall ch12</code>と書く。</p>
+<section class="column">
+<h2 id="標準は小さく残りはみんなで作る"><a class="header" href="#標準は小さく残りはみんなで作る">標準は小さく、残りはみんなで作る</a></h2>
+<p>JSONを読む部品も、コマンドの引数を読み解く部品も、Rustの標準ライブラリには入っていない。公式の文書は、標準ライブラリを、<a href="https://doc.rust-lang.org/std/index.html">必要最小限で、使い込んで確かめられた、共通の部品</a>と紹介している。残りは、<code>cargo add</code>で足す。TypeScriptを書く人が、<code>npm</code>で部品を足すのと同じである。</p>
+<p>Pythonは、別の道を選んだ。XMLもJSONもコマンドの引数も、初めから付いてくる。公式の入門は、これを<a href="https://docs.python.org/3/tutorial/stdlib.html#batteries-included">「電池付き」の考え方</a>と呼ぶ。箱を開けたら、すぐに動く。ただし、電池は古くなる。2019年には、<a href="https://peps.python.org/pep-0594/">使われなくなった電池を、標準ライブラリから外そう</a>という提案が出た。音のファイルを読み書きする部品は、外されなかった。子どもがパソコンで音を作って遊べる、「楽しい電池」だからである。</p>
+<p>Rustは、<a href="https://blog.rust-lang.org/2014/10/30/Stability/">1.0で動いたコードを、その後の版でもできるだけ手間なく動かす</a>と約束している。標準に入れたものは、後から外しにくい。クレートなら、合わなければ別のものに替えられる。</p>
+<p>その代わり、選ぶ手間は、使う人に回ってくる。<code>logbook</code>に足した部品は2つだが、部品が使う部品まで<code>cargo tree</code>で数えると、執筆のときには18個あった。借りる前に、誰が作り、いまも手入れされているかを見ておくとよい。</p>
+</section>
+<h2 id="128-ここから先"><a class="header" href="#128-ここから先">12.8 ここから先</a></h2>
+<p>12日目の分は、ここまでである。道具は、使うと足りないところが見えてくる。「完成した」と言った直後に、見えてくる。次の2問は、13日目からの課題にする。急がなくてよい。街は、1日では建たない。</p>
+<h3 id="人が読む形で書き出す"><a class="header" href="#人が読む形で書き出す">人が読む形で書き出す</a></h3>
+<p>記録を、ほかの人にも見せたくなった。<code>logbook.csv</code>のままでは、読みにくい。番号を付けた文章や、Markdownの表で書き出せるようにする。</p>
+<p>書き出すコマンドは、<code>main.rs</code>とは別に、<code>examples/export.rs</code>に用意してある。<code>ch12</code>という店に来た、2人目の客である。ファイルを読む関数は、<code>main.rs</code>ではなく<code>store.rs</code>に書いてあるので、<code>export</code>からも使える。</p>
+<p class="cap"><b>リスト12-7</b>形式を選び、読んで、書き出す<span class="do">examples/export.rs<i>読むだけ</i></span></p>
+
+<pre><code class="language-rust ignore">    let format = format::format_for(Path::new(output))?;
+    let records = store::load(Path::new(input))?;
+
+    let place = || format!("{output}を作れない");
+    let file = File::create(output).with_context(place)?;
+    let mut out = BufWriter::new(file);
+    format.write(&amp;records, &amp;mut out)?;
+    out.flush()?;</code></pre>
+<p><code>BufWriter</code>は、書くものをためておき、まとめてファイルに書く。最後の<code>flush</code>は、残りを書き切る。<code>out</code>が片づくときにも書いてはくれるが、<a href="https://doc.rust-lang.org/std/io/struct.BufWriter.html">そのときに起きたエラーは、無視される</a>。ここだけは、片づけに任せない。</p>
+<p><code>export</code>は、<code>--example</code>を付けて動かす。</p>
+<pre><code class="language-bash">cargo run -p ch12 --example export -- logbook.csv nights.txt
+cat nights.txt
+</code></pre>
+<p>12.7節で書いた2枚なら、<code>nights.txt</code>は、次のようになる。</p>
+<pre><code class="language-text">1. 旅人「12日目まで来た」
+2. 旅人
+</code></pre>
+<p>形式ごとの違いは、<code>src/format.rs</code>の<code>Format</code>にまとめた。第8章の演習3で見たトレイトと、よく似ている。</p>
+<pre><code class="language-rust ignore">pub trait Format {
+    /// 用紙の束を、`out`に書き込む。
+    fn write(&amp;self, records: &amp;[Record], out: &amp;mut dyn Write)
+        -&gt; Result&lt;()&gt;;
+}</code></pre>
+<p>第8章の演習3では、建物1棟分の行を返した。ここでは、束の全体を書く。書き込む先の<code>&amp;mut dyn Write</code>には、ファイルのほか、テスト用の<code>Vec&lt;u8&gt;</code>も渡せる。</p>
+<p>リスト12-7は、<code>File::create</code>でファイルを作っている。12.6節では、前の記録が消えて困った。ここでは、それでよい。書き出す文章は、毎回、初めから作り直すからである。</p>
+<div class="exercise">
+<h3 id="演習4挑戦-表にする"><a class="header" href="#演習4挑戦-表にする">演習4(挑戦) 表にする</a></h3>
+<p><code>src/format.rs</code>にある、<code>Markdown</code>の<code>write</code>を書いてみよう。書けたら、拡張子から形式を選ぶ関数<code>format_for</code>に、<code>md</code>の場合を足す。</p>
+<pre><code class="language-text">| 番号 | 名前 | 書き残した言葉 |
+|---|---|---|
+| 1 | 旅人 | 12日目まで来た |
+| 2 | 旅人 |  |
+</code></pre>
+<p>名前や言葉の中に<code>|</code>があると、列の区切りと間違われる。<code>\|</code>に替えて書く。</p>
+<pre><code class="language-bash">cargo test -p ch12 --test ex4
+</code></pre>
+<p>解けたら、<code>export.rs</code>を変えずに、<code>nights.md</code>へ書き出してみよう。</p>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>初めの2行は、いつも同じである。その後に、用紙を1枚ずつ、1行にして書く。すぐ上の<code>Text</code>の<code>write</code>が、お手本になる。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<ul>
+<li>番号は、<code>Text</code>と同じように、<code>enumerate</code>で付ける。</li>
+<li><code>record.note.as_deref().unwrap_or("")</code>は、言葉がなければ、空の文字列になる。</li>
+<li>文字の置き換えは、<code>text.replace('|', "\\|")</code>である。Rustの文字列では、<code>\</code>を1つ書くのに、<code>\\</code>と2つ書く。</li>
+<li><code>format_for</code>は、<code>match</code>に枝を1つ足す。</li>
+</ul>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">/* 見出しと区切りの、2行を書く */
+for (i, record) in records.iter().enumerate() {
+    let name = /* `|`を置き換えた名前 */;
+    let note = /* `|`を置き換えた言葉。なければ空 */;
+    /* 1行を書く */
+}
+Ok(())</code></pre>
+</details>
+</div>
+
+<h3 id="書き換えている途中で止まったら"><a class="header" href="#書き換えている途中で止まったら">書き換えている途中で止まったら</a></h3>
+<p>最後の1枚を、書き間違えたとする。取り消すには、終わりに書き足すのではなく、ファイルの中身を書き換えることになる。</p>
+<p><code>File::create</code>で空にしてから書き直すと、書き終える前にプログラムが止まったとき、記録は全部なくなる。灯台で考えてみよう。棚の用紙を捨ててから、清書を始める人はいない。別の紙に清書を終えてから、棚の用紙と入れ替える。</p>
+<p>ファイルでも、同じことができる。別の名前のファイルに書き終えてから、<a href="https://doc.rust-lang.org/std/fs/fn.rename.html"><code>fs::rename</code>で名前を付け替え、元のファイルと置き換える</a>。macOSやLinuxのもとになった規格のPOSIXは、<a href="https://pubs.opengroup.org/onlinepubs/9799919799/functions/rename.html">付け替えている間も、その名前のファイルは、前のものか新しいもののどちらかに見える</a>と定めている。空のファイルが見える瞬間はない。</p>
+<p>ただし、これはプログラムが途中で止まったときの話である。停電にも備えるなら、付け替える前に、<a href="https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_all"><code>sync_all</code></a>で、ディスクまで書き切る。</p>
+<div class="exercise">
+<h3 id="演習5挑戦-中身を入れ替える"><a class="header" href="#演習5挑戦-中身を入れ替える">演習5(挑戦) 中身を入れ替える</a></h3>
+<p><code>src/store.rs</code>の<code>save_all</code>を書いてみよう。ファイルの中身を、渡された用紙の束に入れ替える。途中で失敗しても、前の中身を残す。先に書くファイルの名前は、<code>logbook.csv.tmp</code>のように、元の名前に<code>.tmp</code>を足す。失敗したら、どのファイルの話かが分かる説明を付ける。</p>
+<pre><code class="language-bash">cargo test -p ch12 --test ex5
+</code></pre>
+<p>解けたら、最後の1枚を取り消すコマンド<code>examples/undo.rs</code>が動く。</p>
+<pre><code class="language-bash">cargo run -p ch12 --example undo -- logbook.csv
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>別のファイルに書く、名前を付け替える、の2段である。1段目で失敗したら、<code>?</code>で抜ける。元のファイルには、まだ触っていない。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<ul>
+<li>先に書くファイルの名前は、<code>path.with_added_extension("tmp")</code>で作れる。</li>
+<li><code>map</code>で作った<code>String</code>の流れは、<code>collect</code>で、1つの<code>String</code>につなげられる。最後の行にも、改行を付ける。</li>
+<li><code>fs::write(場所, 文字列)</code>は、ファイルを作り、文字列を書き込む。</li>
+<li><code>fs::rename(前の名前, 新しい名前)</code>は、新しい名前のファイルがもうあれば、置き換える。</li>
+</ul>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let temporary = path.with_added_extension("tmp");
+let text: String = /* 用紙を1行ずつにして、つなげる */;
+/* temporaryに、textを書く */
+/* temporaryの名前を、pathに付け替える */</code></pre>
+</details>
+</div>
+
+<h3 id="次に作るもの"><a class="header" href="#次に作るもの">次に作るもの</a></h3>
+<p>ほかにも、足せるものはある。どれも、これまでに学んだことの続きである。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>足すもの</th><th>使う章</th></tr>
+</thead>
+<tbody>
+<tr><td>ファイルの最後に改行がなくても、正しく書き足す</td><td>第7章</td></tr>
+<tr><td>「花」のような言葉を含む用紙だけを探す</td><td>第9章</td></tr>
+<tr><td>名前ごとに、来た回数を一覧にする</td><td>第7章、第9章</td></tr>
+<tr><td>来た日時も記録する</td><td>第12章(クレートを借りる)</td></tr>
+</tbody>
+</table>
+</div>
+<p>ファイルを読んで探す本格的な道具に、<a href="https://github.com/BurntSushi/ripgrep">ripgrep</a>がある。フォルダの中のファイルから、言葉を含む行を探すコマンドである。Rustで書かれ、ソースコードも公開されている。いまなら、読める部分があるはずである。</p>
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li>仕事ごとにファイルを分け、間に型を置くと、片方だけを変えられる。</li>
+<li>入力は疑う。どのファイルの、何行目が、なぜ読めないのかを返す。</li>
+<li>ファイルを開くときは、作り直すのか、書き足すのかを選ぶ。</li>
+<li>続きから始めるには、書き残し、次に動かしたときに読む。</li>
+</ul>
+<p><code>logbook.csv</code>の1行を選び、その文字列を誰が読み、誰が持ち、どこで片づくのかを、いまのあなたなら、たどることができる。コードを書いたのが自分でも、AIでも、それは変わらない。</p>
+<p>エラーは、これからも出る。そのたびに読めばよい。読み方は、もう知っている。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html">7 Packages, Crates, and Modules</a>、<a href="https://doc.rust-lang.org/book/ch12-00-an-io-project.html">12 An I/O Project</a>、<a href="https://doc.rust-lang.org/book/ch14-04-installing-binaries.html">14.4 Installing Binaries with cargo install</a></p>
+<h2 id="夜明け"><a class="header" href="#夜明け">夜明け</a></h2>
+<div class="opening">
+<p>「私のことは、書かなくていいんです。日記になりますから」</p>
+<p>「わたしが書けば、日記にはなりませんよ」</p>
+<p>わたしは、朝には遠い国へ発つことを話して、白い用紙に書いた。友人に猫の本を譲ったこと。用もないのに、花屋の用紙を3回出したこと。今夜、やっと2人で花屋へ行ったこと。来年の10月、満月の夜に、わたしが帰ってくること。</p>
+<p>記録係はその用紙を受け取ると、読まずに棚に置いた。</p>
+<p>「明日、読みます。今夜はあなたと話していたいので」</p>
+<p>鐘が鳴った。記録係は消える前に、小さく手を振った。野原に残ったのは、灯台と、花を持ったわたしだけだった。</p>
+<p>手帳の最後のページに、12行目を書いた。</p>
+<p>「また来ます。」</p>
+</div>
+
+<div class="opening">
+<p>わたしは手帳と白い用紙の束を灯台の棚に置いて、遠い国へ発った。</p>
+<p>次の年の10月、満月の夜。わたしはまた、あの列車に乗った。今度は、間違えていない。</p>
+<p>広場の机には椅子が2つ並び、記録係はいなかった。案内板に「記録は、灯台にあります」とある。</p>
+<p>灯台の棚は用紙でいっぱいだった。わたしの知らない夜が、1枚ずつ、記録係の字で書いてある。</p>
+<p>てっぺんで用紙を読んでいた記録係が、顔を上げた。そばに花屋の鉢があり、白い花が2つ咲いている。</p>
+<p>「はじめまして」</p>
+<p>わたしのほうから先に言った。</p>
+<p>記録係は用紙とわたしを見比べた。それから笑って首を振り、花を1つ摘んで、わたしにくれた。</p>
+<p>「おかえりなさい」</p>
+</div>
+
+<div class="door town asa">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/morning.svg" alt="夕暮れの街。駅から灯台、花屋まで、12の場所すべてに明かりがつき、花屋の前に、赤いかばんが置いてある"><span class="img-wrapper"><img src="images/town/morning.svg" alt="夕暮れの街。駅から灯台、花屋まで、12の場所すべてに明かりがつき、花屋の前に、赤いかばんが置いてある"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch11.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="reveal.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch11.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="reveal.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第6章 エラー処理 - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第6章-エラー処理"><a class="header" href="#第6章-エラー処理">第6章 エラー処理</a></h1>
+<div class="opening">
+<p>灯台の場所を決めて広場へ戻ると、机のそばの柵に、配達の不在票が貼ってあった。届くはずだったのは、花屋の人が家で育てた、つぼみの鉢である。</p>
+<p>「さっき頼んだばかりなのに」</p>
+<p>記録係は肩を落とした。</p>
+<p>「配達の人は、怒って帰ったでしょうか」</p>
+<p>「怒っていたら、何も貼らずに帰ると思いますよ」</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch06/dawn.svg" alt="夜明けの柵に貼られた、不在票。右の端から、設計図の線だけになっていく"><span class="img-wrapper"><img src="images/ch06/dawn.svg" alt="夜明けの柵に貼られた、不在票。右の端から、設計図の線だけになっていく"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>Rustでは、対処できる失敗が起こりうる関数は、荷物か不在票の、どちらかを返す形にする。その入れ物を<code>Result</code>と呼ぶ。黙って見過ごすことも、いきなり全部をやめることも、しなくて済む。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li>失敗しうる処理の結果を、<code>Result</code>で受け取り、場合分けできる。</li>
+<li><code>?</code>を使って、失敗を呼び出し元へ渡せる。</li>
+<li><code>unwrap</code>を使ってよい場面かどうかを、理由を付けて判断できる。</li>
+</ul>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章のコードも、<code>rust_12_nights</code>の<code>src/main.rs</code>に書く。リストごとに中身を全部消して書き直し、ターミナルで<code>~/rust_12_nights</code>に移って<code>cargo run</code>を実行する。演習の答えだけは、<code>book-code</code>の<code>exercises/ch06/src/lib.rs</code>に書く。</p>
+<h2 id="61-止まる失敗"><a class="header" href="#61-止まる失敗">6.1 止まる失敗</a></h2>
+<p>プログラムが続けられなくなったとき、Rustはその場で止まる。これをパニック(panic)と呼ぶ。</p>
+<p class="cap"><b>リスト6-1</b>範囲の外を指して、止まる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust should_panic">fn main() {
+    let heights = vec![12, 45, 30];
+    let index = heights.len();
+    println!("{}", heights[index]);
+}</code></pre>
+<pre><code class="language-text">thread 'main' (2363444) panicked at src/main.rs:4:27:
+index out of bounds: the len is 3 but the index is 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</code></pre>
+<p>3棟しかないのに、4棟目を指した。不動産屋なら、大ごとである。第1章のCのように、よその値を黙って読むことはなく、<a href="https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html">すぐに止まって場所を知らせる</a>。</p>
+<p>これは、プログラムの誤りである。利用者にできることはなく、直すのは書いた人である。だから、止まってよい。自分から止めたいときは、<code>panic!("理由")</code>と書く。</p>
+<p>一方で、「利用者が高さの欄に<code>高い</code>と入力した」のは、プログラムの誤りではない。聞き直せば済む。そのたびに止まるのは、1軒の留守で配達をやめるのと同じである。</p>
+<p>PythonやTypeScriptでは、どちらも例外で表すことが多い。関数がどんな例外を出すかは、説明を読むか、動かしてみないと分からないことが多い。箱を開けるまで、何が飛び出すか分からない。Rustは、対処できる失敗を、戻り値の型に書く。</p>
+<h2 id="62-結果を受け取る"><a class="header" href="#62-結果を受け取る">6.2 結果を受け取る</a></h2>
+<p><code>Result</code>は、<a href="https://doc.rust-lang.org/std/result/">成功と失敗のどちらか</a>を表す<code>enum</code>である。</p>
+<pre><code class="language-rust ignore">enum Result&lt;T, E&gt; {
+    Ok(T),
+    Err(E),
+}</code></pre>
+<p><code>Ok</code>には成功したときの値が、<code>Err</code>には失敗の理由が入る。図6-1のとおり、荷物か不在票のどちらかである。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch06/result.svg" alt="parseの結果は、Okに入った値か、Errに入った理由のどちらかになる"><span class="img-wrapper"><img src="images/ch06/result.svg" alt="parseの結果は、Okに入った値か、Errに入った理由のどちらかになる"></span></label></p>
+</div>
+
+<figcaption><b>図6-1</b>文字列を整数に変えたときの、2通りの結果</figcaption>
+</figure>
+<p>文字列を整数などに変える<code>parse</code>は、<code>Result</code>を返す。</p>
+<p class="cap"><b>リスト6-2</b>成功と失敗で分ける<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn show(text: &amp;str) {
+    match text.parse::&lt;u32&gt;() {
+        Ok(height) =&gt; println!("{height}メートル"),
+        Err(error) =&gt; println!("「{text}」は読めない: {error}"),
+    }
+}
+
+fn main() {
+    show("45");
+    show("高い");
+    show("");
+}</code></pre>
+<pre><code class="language-text">45メートル
+「高い」は読めない: invalid digit found in string
+「」は読めない: cannot parse integer from empty string
+</code></pre>
+<p><code>parse::&lt;u32&gt;()</code>の<code>::&lt;u32&gt;</code>は、何の型に変えたいかを伝える書き方である。<code>let height: u32 = ...</code>のように、変数に型を書いてもよい。</p>
+<p><code>Result</code>も<code>Option</code>と同じく、場合分けをしないと中身を使えない。中身を使うときに、失敗したかもしれないことを忘れる心配がない。中身を使わずに捨てたときは、止まりはしないが、コンパイラが警告を出す。</p>
+<p>失敗したときに使う値が決まっているなら、<code>unwrap_or</code>で短く書ける。</p>
+<p class="cap"><b>リスト6-3</b>失敗したら、決めた値を使う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let floors: u32 = "15".parse().unwrap_or(1);
+    println!("{floors}階建て");
+    let floors: u32 = "不明".parse().unwrap_or(1);
+    println!("{floors}階建て");
+}</code></pre>
+<pre><code class="language-text">15階建て
+1階建て
+</code></pre>
+<p><code>unwrap_or(1)</code>は、<code>Ok</code>なら中身を取り出し、<code>Err</code>なら1を使う。<code>Option</code>の<code>None</code>にも、同じように使える。ただし、階数の分からない建物は、これで1階建てになった。失敗を別の値に置き換えると、後から見分けられない。置き換えてよい値かどうかを、先に考える。</p>
+<p>不在票のたとえには、当てはまらない点がある。不在票は、荷物がまだどこかにあることを示す。<code>Err</code>の場合は、成功したときの値はどこにもない。もう一度試すかどうかも、自分で書かなければならない。</p>
+<h2 id="63-失敗を渡す"><a class="header" href="#63-失敗を渡す">6.3 失敗を渡す</a></h2>
+<p>2つの文字列を読んで、合計を出したい。<code>match</code>で書くと、失敗のたびに同じ形が続く。5つも続けば、成功したときに何をしたかったのかを忘れそうになる。</p>
+<pre><code class="language-rust ignore">let left = match left.parse::&lt;u32&gt;() {
+    Ok(n) =&gt; n,
+    Err(error) =&gt; return Err(error),
+};</code></pre>
+<p>「成功なら取り出し、失敗ならそのまま返す」という形は、よく現れる。これを、<code>?</code>の1文字で書ける。</p>
+<p class="cap"><b>リスト6-4</b>?で、失敗を呼び出し元へ渡す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::num::ParseIntError;
+
+fn height_of(floors: &amp;str, per_floor: &amp;str) -&gt; Result&lt;u32, ParseIntError&gt; {
+    let floors: u32 = floors.parse()?;
+    let per_floor: u32 = per_floor.parse()?;
+    Ok(floors * per_floor)
+}
+
+fn main() {
+    println!("{:?}", height_of("15", "3"));
+    println!("{:?}", height_of("15階", "3"));
+}</code></pre>
+<pre><code class="language-text">Ok(45)
+Err(ParseIntError { kind: InvalidDigit })
+</code></pre>
+<p><code>use</code>は、長い名前を短く書くための宣言である。<code>ParseIntError</code>は、文字列を、指定した整数の型として読めなかったことを表す。<code>u32</code>なら、<code>15階</code>だけでなく、<code>-3</code>や、大きすぎる数でも起こる。</p>
+<p><a href="https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html#a-shortcut-for-propagating-errors-the--operator"><code>?</code>は、図6-2のように動く</a>。失敗したら、その場で関数を抜け、<code>Err</code>を返す。最後まで来たら、結果を<code>Ok</code>で包んで返す。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch06/question.svg" alt="Okなら中身を取り出して次へ進み、Errなら関数を抜けて呼び出し元に渡す"><span class="img-wrapper"><img src="images/ch06/question.svg" alt="Okなら中身を取り出して次へ進み、Errなら関数を抜けて呼び出し元に渡す"></span></label></p>
+</div>
+
+<figcaption><b>図6-2</b>?の働き</figcaption>
+</figure>
+<p>PythonやTypeScriptの例外も、呼び出し元へ伝わっていく。違いは、Rustでは、伝わる場所に<code>?</code>という印が残ることである。関数を抜けるかもしれない行が、目で見て分かる。非常口に、明かりがついているのである。</p>
+<h2 id="64-エラーe0277の読み方"><a class="header" href="#64-エラーe0277の読み方">6.4 エラーE0277の読み方</a></h2>
+<p><code>main</code>の中でも<code>?</code>を使いたくなる。</p>
+<p class="cap"><b>リスト6-5</b>mainで?を使う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">fn main() {
+    let height: u32 = "45".parse()?;
+    println!("{height}メートル");
+}</code></pre>
+<p class="cap wide"><b>出力6-1</b>?を使えない関数で使ったときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`) <b data-n="1"></b>
+ --&gt; src/main.rs:2:35
+  |
+1 | fn main() {
+  | --------- this function should return `Result` or `Option` to accept `?` <b data-n="2"></b>
+2 |     let height: u32 = "45".parse()?;
+  |                                   ^ cannot use the `?` operator in a function that returns `()` <b data-n="3"></b>
+  |
+help: consider adding return type <b data-n="4"></b>
+  |
+1 ~ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+2 |     let height: u32 = "45".parse()?;
+3 |     println!("{height}メートル");
+4 +     Ok(())
+  |
+
+For more information about this error, try `rustc --explain E0277`.</pre>
+
+<div class="steps">
+<ol>
+<li><code>?</code>は、<code>Result</code>か<code>Option</code>を返す関数の中でしか使えない。</li>
+<li>この関数の戻り値を、<code>Result</code>か<code>Option</code>にするべきである。</li>
+<li><code>()</code>を返す関数の中で、<code>?</code>を使っている。<code>()</code>は、第2章で見た、空の値の型である。</li>
+<li>直し方の候補。<code>main</code>の戻り値の型を書く。</li>
+</ol>
+</div>
+
+<p><code>?</code>は、失敗したときに<code>Err</code>を返す。返す先の型が<code>()</code>では、渡しようがない。<a href="https://doc.rust-lang.org/error_codes/E0277.html">E0277</a>は、「その型には、必要な性質がない」というときに出る、守備範囲の広いエラーである。この先でも、何度か出会う。</p>
+<p><code>help</code>に従って、<code>main</code>の型を変えてみよう。</p>
+<p class="cap"><b>リスト6-6</b>mainからResultを返す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust no_run">use std::error::Error;
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {
+    let height: u32 = "45".parse()?;
+    println!("{height}メートル");
+    let height: u32 = "高い".parse()?;
+    println!("{height}メートル");
+    Ok(())
+}</code></pre>
+<pre><code class="language-text">45メートル
+Error: ParseIntError { kind: InvalidDigit }
+</code></pre>
+<p>2回目の<code>parse</code>で<code>main</code>を抜け、理由が表示された。このとき、プログラムは「失敗した」という印(0以外の終了コード)を残して終わる。<code>Ok(())</code>は、「成功したが、返す値はない」という意味である。</p>
+<p><code>Box&lt;dyn Error&gt;</code>は、「何かのエラー」を表す型と読んでおけばよい。いろいろな種類のエラーを、まとめて受け取れる。<code>dyn</code>は、第8章で説明する。</p>
+<h2 id="65-エラー型を作る"><a class="header" href="#65-エラー型を作る">6.5 エラー型を作る</a></h2>
+<p><code>Err</code>に入れる型は、自分で決められる。失敗の種類ごとに対処を変えたいときは、<code>enum</code>で作る。</p>
+<p><code>15階</code>という文字列から、階数を読む関数を考える。失敗は2種類ある。「階」が付いていない場合と、数字ではない場合である。</p>
+<p class="cap"><b>リスト6-7</b>自分のエラー型を返す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::num::ParseIntError;
+
+#[derive(Debug)]
+enum FloorError {
+    NoUnit,
+    NotNumber(ParseIntError),
+}
+
+impl From&lt;ParseIntError&gt; for FloorError {
+    fn from(error: ParseIntError) -&gt; FloorError {
+        FloorError::NotNumber(error)
+    }
+}
+
+fn parse_floors(text: &amp;str) -&gt; Result&lt;u32, FloorError&gt; {
+    let digits = text.strip_suffix("階").ok_or(FloorError::NoUnit)?;
+    let floors = digits.parse()?;
+    Ok(floors)
+}
+
+fn main() {
+    for text in ["15階", "15", "十五階"] {
+        match parse_floors(text) {
+            Ok(floors) =&gt; println!("{text}: {floors}"),
+            Err(FloorError::NoUnit) =&gt; println!("{text}: 「階」を付けてほしい"),
+            Err(FloorError::NotNumber(error)) =&gt; println!("{text}: {error}"),
+        }
+    }
+}</code></pre>
+<pre><code class="language-text">15階: 15
+15: 「階」を付けてほしい
+十五階: invalid digit found in string
+</code></pre>
+<p><code>digits.parse()?</code>には、何の型に変えるかを書いていない。<code>Ok(floors)</code>を<code>Result&lt;u32, FloorError&gt;</code>として返すので、コンパイラが<code>u32</code>だと推測する。</p>
+<p>新しいことが2つある。</p>
+<p>1つ目は、<code>ok_or</code>である。<code>strip_suffix("階")</code>は、末尾の「階」を取り除いた残りを、<code>Option</code>で返す。<code>ok_or(理由)</code>は、<code>None</code>を<code>Err(理由)</code>に変える。<code>Option</code>から<code>Result</code>へ乗り換えるための道具である。乗り換えには、理由という切符が必要である。</p>
+<p>2つ目は、<code>From</code>である。<code>parse</code>が返すエラーは<code>ParseIntError</code>で、<code>FloorError</code>ではない。それでも<code>?</code>が使えるのは、<a href="https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html#a-shortcut-for-propagating-errors-the--operator"><code>?</code>が、<code>From</code>による変換を自動で呼ぶ</a>ためである。<code>impl From&lt;ParseIntError&gt; for FloorError</code>は、その変換の方法を決めている。<code>From</code>は、第3章の<code>Drop</code>と同じくトレイトで、トレイトは第8章で説明する。図6-3に流れを示す。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch06/from.svg" alt="Noneはok_orで、ParseIntErrorはFromで、FloorErrorに変わる"><span class="img-wrapper"><img src="images/ch06/from.svg" alt="Noneはok_orで、ParseIntErrorはFromで、FloorErrorに変わる"></span></label></p>
+</div>
+
+<figcaption><b>図6-3</b>2種類の失敗が、1つの型にまとまる</figcaption>
+</figure>
+<p>変換が1か所だけなら、<code>From</code>を書かずに、その場で変える方法もある。</p>
+<pre><code class="language-rust ignore">let floors = digits.parse().map_err(FloorError::NotNumber)?;</code></pre>
+<p><code>map_err</code>は、<code>Err</code>の中身だけを変え、<code>Ok</code>には触れない。<code>FloorError::NotNumber</code>は、<code>ParseIntError</code>を受け取って<code>FloorError</code>を返す関数としても使える。</p>
+<p>利用者に見せる文章は、<code>Display</code>で決める。<code>println!("{error}")</code>のように、<code>{}</code>で表示したときの形である。</p>
+<p class="cap"><b>リスト6-8</b>表示する文章を決める<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::fmt;
+
+enum DoorError {
+    Locked,
+    Broken { reason: String },
+}
+
+impl fmt::Display for DoorError {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter&lt;'_&gt;) -&gt; fmt::Result {
+        match self {
+            DoorError::Locked =&gt; write!(f, "鍵がかかっている"),
+            DoorError::Broken { reason } =&gt; write!(f, "壊れている({reason})"),
+        }
+    }
+}
+
+fn main() {
+    println!("{}", DoorError::Locked);
+    let error = DoorError::Broken {
+        reason: String::from("取っ手がない"),
+    };
+    println!("{error}");
+}</code></pre>
+<pre><code class="language-text">鍵がかかっている
+壊れている(取っ手がない)
+</code></pre>
+<p><code>fmt</code>の1行目は、決まった形なので、そのまま写せばよい。隅々まで納得してから写そうとすると、日が暮れる。<code>write!</code>は、<code>println!</code>と同じ書き方で、画面の代わりに<code>f</code>へ書き出す。<code>'_</code>は、第10章のライフタイムに関係する印である。</p>
+<p>ほかの人が使うライブラリでは、<a href="https://doc.rust-lang.org/std/error/trait.Error.html"><code>std::error::Error</code></a>も付けておくと、リスト6-6の<code>Box&lt;dyn Error&gt;</code>で受け取れる。必要なのは、<code>Debug</code>と<code>Display</code>である。リスト6-8なら、<code>DoorError</code>に<code>#[derive(Debug)]</code>を付け、<code>impl std::error::Error for DoorError {}</code>の1行を足す。</p>
+<h2 id="66-unwrapの使いどころ"><a class="header" href="#66-unwrapの使いどころ">6.6 unwrapの使いどころ</a></h2>
+<p><code>unwrap()</code>は、<code>Ok</code>や<code>Some</code>なら中身を取り出し、<code>Err</code>や<code>None</code>ならパニックする。短く書けるので、例や試し書きではよく見かける。AIが書いたコードで見かけることもある。短いものは、忙しい人に好かれる。</p>
+<p>残してよいかは、「失敗したときに、呼び出し元が対処できるか」で決める。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>場面</th><th>書き方</th><th>理由</th></tr>
+</thead>
+<tbody>
+<tr><td>利用者の入力、ファイル、通信</td><td><code>Result</code>を返す</td><td>失敗は起こるもので、対処できる</td></tr>
+<tr><td>起きたらプログラムの誤りである</td><td><code>expect("理由")</code>、<code>panic!("理由")</code></td><td>止まって、直す場所を知らせるほうがよい</td></tr>
+<tr><td>テスト</td><td><code>unwrap()</code></td><td>失敗すればテストが落ちるので、目的に合う</td></tr>
+<tr><td>試し書き</td><td><code>unwrap()</code></td><td>後で直す前提で使う</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>expect</code>は、<code>unwrap</code>に説明を付けたものである。</p>
+<p class="cap"><b>リスト6-9</b>失敗しない理由を、expectに書く<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">fn main() {
+    let heights = [12, 45, 30];
+    let highest = heights.iter().max().expect("配列は空ではない");
+    println!("{highest}");
+}</code></pre>
+<pre><code class="language-text">45
+</code></pre>
+<p><code>iter()</code>は、要素を順に取り出す準備をする。第9章で説明する。<code>max()</code>は、空のときに<code>None</code>を返す。この配列には値が3つ書いてあるので、<code>None</code>にはならない。その理由を、<code>expect</code>に書いておく。後で読む人は、思い込みが正しいかどうかを確かめられる。後で読む人とは、たいてい、半年後の自分である。<a href="https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html">公式本にも、選び方の指針がある</a>。</p>
+<section class="column">
+<h2 id="失敗を隠さず型に書く"><a class="header" href="#失敗を隠さず型に書く">失敗を隠さず、型に書く</a></h2>
+<p>Pythonの型ヒントには、関数がどんな例外を出すかを<a href="https://peps.python.org/pep-0484/#exceptions">書く方法がない</a>。説明の文章に書くことが勧められている。TypeScriptでも、受け取った例外が何なのかは、<a href="https://www.typescriptlang.org/tsconfig/useUnknownInCatchVariables.html">調べるまで決まらない</a>。文章は読み飛ばされるし、コードが変わったときに直し忘れることもある。</p>
+<p><a href="https://doc.rust-lang.org/book/ch09-00-error-handling.html">Rustには、例外がない</a>。失敗することは、戻り値の型に書く。呼ぶ人は、型を見れば失敗しうることが分かり、<code>Result</code>を開けなければ中身を使えない。</p>
+<p>この方法には、手間がかかる。失敗しうる関数を1つ呼ぶと、呼んだ関数も<code>Result</code>を返すことになり、それが何段も続く。<code>?</code>は、その手間を1文字まで減らす。0文字にはしなかった。1文字が残っているので、どの行で失敗しうるのかが、読む人にも見える。</p>
+<p>では、起こりうる失敗を、全部型に書けばよいのだろうか。配列の範囲の外を指す誤りは、どの関数にも起こりうる。全部書けば、どの関数も<code>Result</code>になり、本当に気をつけたい失敗が埋もれてしまう。そこでRustは、失敗を2つに分けた。呼び出し元が対処できる失敗は型に書いて渡し、プログラムの誤りはその場で止める。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>演習は、<code>exercises/ch06/src/lib.rs</code>に書く。テストは、ターミナルで<code>exercises</code>フォルダに移って実行する。</p>
+<p>6日目の分は、演習1と演習2である。演習3は、時間の余った日に解けばよい。</p>
+<div class="exercise">
+<h3 id="演習1基本-unwrapをなくす"><a class="header" href="#演習1基本-unwrapをなくす">演習1(基本) unwrapをなくす</a></h3>
+<p>次の関数は、0以上の整数として読めない文字列を渡すと止まる。</p>
+<pre><code class="language-rust ignore">pub fn add(left: &amp;str, right: &amp;str) -&gt; u32 {
+    let left: u32 = left.parse().unwrap();
+    let right: u32 = right.parse().unwrap();
+    left + right
+}</code></pre>
+<p><code>lib.rs</code>では、戻り値の型を<code>Result</code>に変えてある。止まらずに、失敗を呼び出し元へ渡すように書いてみよう。合計が<code>u32</code>に収まらないほど大きい場合は、考えなくてよい。</p>
+<pre><code class="language-bash">cargo test -p ch06 --test ex1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p><code>unwrap</code>が止まっていた場所で、代わりに関数を抜けて<code>Err</code>を返したい。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>6.3節の<code>?</code>を使う。戻り値が<code>u32</code>から<code>Result</code>に変わったので、最後の行も変わる。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let left: u32 = left.parse()/* 失敗したら抜ける */;
+// rightも同じ
+Ok(/* 合計 */)</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2応用-エラー型を仕上げる"><a class="header" href="#演習2応用-エラー型を仕上げる">演習2(応用) エラー型を仕上げる</a></h3>
+<p><code>駅前ビル,45</code>のような1行を読むための、エラー型<code>LineError</code>がある。候補は、<code>MissingComma</code>(カンマがない)、<code>EmptyName</code>(名前が空)、<code>BadHeight</code>(高さが0以上の整数ではない)の3つである。</p>
+<ol>
+<li><code>ParseIntError</code>を<code>BadHeight</code>に変換する、<code>From</code>の中身を書いてみよう。</li>
+<li>利用者に見せる文章を決める、<code>Display</code>の中身を書いてみよう。文章は、<code>lib.rs</code>のコメントにある。</li>
+</ol>
+<pre><code class="language-bash">cargo test -p ch06 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p><code>From</code>は、元のエラーを捨てずに、新しい型の中へ入れる。<code>Display</code>は、候補ごとに文章を選ぶ。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p>リスト6-7とリスト6-8が、そのまま手本になる。中の値を使わない候補は、<code>BadHeight(_)</code>のように書ける。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">// From
+LineError::BadHeight(/* 元のエラー */)
+
+// Display
+match self {
+    LineError::MissingComma =&gt; write!(f, "/* 文章 */"),
+    // 残りの2つも書く
+}</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3挑戦-1行を読む"><a class="header" href="#演習3挑戦-1行を読む">演習3(挑戦) 1行を読む</a></h3>
+<p><code>駅前ビル,45</code>の形の1行を読み、<code>Building</code>を返す関数<code>parse_line</code>を書いてみよう。</p>
+<ul>
+<li>名前と高さの前後にある空白は、取り除く。</li>
+<li>カンマがなければ<code>MissingComma</code>、名前が空なら<code>EmptyName</code>、高さが0以上の整数でなければ<code>BadHeight</code>を返す。</li>
+<li>名前と高さの両方に問題があるときは、名前のエラーを返す。</li>
+</ul>
+<p><code>BadHeight</code>への変換には、演習2の<code>From</code>を使う。先に演習2を解いておこう。</p>
+<pre><code class="language-bash">cargo test -p ch06 --test ex3
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>「カンマで分ける」「名前を調べる」「高さを読む」の順に、1つずつ進める。どこかで失敗したら、そこで抜ける。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<ul>
+<li><code>line.split_once(',')</code>は、最初のカンマで分けた2つの部分を、<code>Option&lt;(&amp;str, &amp;str)&gt;</code>で返す。</li>
+<li><code>trim()</code>は、前後の空白を除いた部分を返す。</li>
+<li><code>is_empty()</code>は、空かどうかを調べる。</li>
+<li><code>Option</code>を<code>Result</code>に変えるには、<code>ok_or</code>を使う。</li>
+</ul>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let (name, height) = line.split_once(',')/* Noneならエラー */;
+let name = name.trim();
+if /* 名前が空 */ {
+    return /* エラー */;
+}
+let height = /* 空白を除いて、整数として読む */;
+Ok(Building { name: String::from(name), height })</code></pre>
+</details>
+</div>
+
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li>対処できる失敗は<code>Result</code>で返し、プログラムの誤りはパニックで止める。</li>
+<li><code>?</code>は、成功なら中身を取り出し、失敗なら関数を抜けて<code>Err</code>を返す。</li>
+<li>失敗の種類を分けたいときは、<code>enum</code>でエラー型を作る。<code>From</code>があれば、<code>?</code>が変換してくれる。</li>
+<li><code>unwrap</code>を残すときは、失敗しない理由を言えるかを確かめる。</li>
+</ul>
+<p>次の第7章では、たくさんの値をためて、探して、数える方法を学ぶ。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch09-00-error-handling.html">9 Error Handling</a></p>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>記録係は、不在票の「もう一度来てもらう」に印を付けて、横に何か書き足した。わたしには見せてくれない。</p>
+<p>やがて、配達の係が鉢を抱えて戻ってきた。</p>
+<p>「お待たせしました。満月の夜は、2人で花屋へ行かれるそうで。いいですねえ」</p>
+<p>記録係は向こうを向いてしまった。</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n06.svg" alt="夜の街。花屋の家に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n06.svg" alt="夜の街。花屋の家に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch05.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch07.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch05.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch07.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

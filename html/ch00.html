@@ -1,0 +1,718 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第0章 Rustを始める - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第0章-rustを始める"><a class="header" href="#第0章-rustを始める">第0章 Rustを始める</a></h1>
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>ここからは、昼の話である。本書は、夜の物語と、昼の解説でできている。夜は、小説として読めばよい。昼は、その夜に起きたことが、プログラミングの何にあたるのかを種明かしする。</p>
+<p>昨今は、AIに頼めばコードが出てくる。動かなければ、直し方も教えてもらえる。けれども、そのコードがなぜ動くのか、頼んだとおりに動いているのかを判断するのは、依然として読み手の仕事である。本書は、その判断力を、手を動かして身につけるための本である。</p>
+<p>この章では、Rustを学ぶ理由と、この本の進み方を見てから、道具を自分のパソコンに入れる。手始めに、あの街のことを考えてみよう。記録係は、なぜ昨日のことを忘れるのだろう。</p>
+<h2 id="01-街が消える仕組み"><a class="header" href="#01-街が消える仕組み">0.1 街が消える仕組み</a></h2>
+<p>リスト0-1は、主人公が街に来た回数を数える、Rustのプログラムである。まだ読めなくて構わない。Rustを入れるのは0.10節なので、それまでのコードは、動かさずに読んでほしい。<code>visits</code>という変数を0で作り、1を足して、表示している。</p>
+<p class="cap"><b>リスト0-1</b>来た回数を数える、はずのプログラム</p>
+
+<pre><code class="language-rust">fn main() {
+    let mut visits = 0;
+    visits += 1;
+    println!("{visits}回目の来訪");
+}</code></pre>
+<pre><code class="language-text">1回目の来訪
+</code></pre>
+<p>もう一度動かしても、「1回目の来訪」と出る。何度動かしても、2回目にはならない。<code>visits</code>は、プログラムが終わると片づけられ、次に動かしたときには、また0から始まるからである。記録係の「はじめまして」も、これと同じである。</p>
+<p>図0-1の左は、もう少し長いプログラムである。<code>main</code>という関数の、最初の行から最後の<code>}</code>までが、街の一夜にあたる。</p>
+<figure class="moving">
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch00/bell.svg" alt="コードが1行進むごとに、駅、門、家が建つ。最後の閉じ波括弧で夜が明け、家、門、駅の順に消える"><span class="img-wrapper"><img src="images/ch00/bell.svg" alt="コードが1行進むごとに、駅、門、家が建つ。最後の閉じ波括弧で夜が明け、家、門、駅の順に消える"></span></label></p>
+</div>
+
+<figcaption><b>図0-1</b>コードの1行と、街の一夜</figcaption>
+</figure>
+<p>図0-1のプログラムでは、1行進むごとに、値が1つ作られる。最後の<code>}</code>に着くと、値は、作られたのと逆の順に片づく。朝の鐘が鳴ると、最後に建ったものから消えるのと、同じである。詳しくは、第3章で説明する。</p>
+<p>昨日の続きから始めたければ、プログラムが終わっても消えない場所に書き出し、次に動かしたときに読み込む。記録係が探しているのも、その方法である。本書では、最後の第12章で作る。</p>
+<p>物語に出てくるものは、どれもプログラミングの何かにあたる。主人公の「わたし」は、プログラムを書く人である。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>夜の物語</th><th>昼の解説</th></tr>
+</thead>
+<tbody>
+<tr><td>主人公の「わたし」</td><td>プログラムを書く人</td></tr>
+<tr><td>街の設計図、主人公が描く図面</td><td>コード</td></tr>
+<tr><td>門番が、理由を書いて図面を突き返す</td><td>コンパイラがエラーを出す</td></tr>
+<tr><td>街の建物や物</td><td>値(データ)</td></tr>
+<tr><td>日暮れから、朝の鐘まで</td><td><code>main</code>の始まりから終わりまで</td></tr>
+<tr><td>物を譲る(持ち主が替わる)</td><td>値をムーブする(第3章)</td></tr>
+<tr><td>写しを作る</td><td>値を<code>clone</code>で複製する(第3章)</td></tr>
+<tr><td>物を貸す(終わったら返ってくる)</td><td>値を借用させる(第4章)</td></tr>
+<tr><td>朝になっても残る場所に置く</td><td>ファイルに書き出す(第12章)</td></tr>
+</tbody>
+</table>
+</div>
+<p>残りは、章ごとに種明かしをする。物語全体の種明かしは、第12章の後にまとめた。結末にも触れるので、物語を読み終えてから開いてほしい。</p>
+<h2 id="02-直したはずのプログラム"><a class="header" href="#02-直したはずのプログラム">0.2 直したはずのプログラム</a></h2>
+<p>もう1つ、AIとの付き合い方に関わる例を見ておこう。3棟の建物の高さが、どれも1階分の3メートルだけ低く書いてあった。AIに直してほしいと頼み、何度かやり取りをして、リスト0-2ができた、としよう。<code>heights</code>が3棟の高さで、<code>add_floor</code>が3メートルずつ足す関数である。ほかの所は、まだ読めなくて構わない。</p>
+<p class="cap"><b>リスト0-2</b>高さを3メートルずつ直す、はずのプログラム</p>
+
+<pre><code class="language-rust">fn add_floor(mut heights: Vec&lt;u32&gt;) {
+    for height in heights.iter_mut() {
+        *height += 3;
+    }
+}
+
+fn main() {
+    let heights = vec![12, 45, 30];
+    add_floor(heights.clone());
+    println!("{heights:?}");
+}</code></pre>
+<pre><code class="language-text">[12, 45, 30]
+</code></pre>
+<p>エラーはない。警告も出ない。それでも、高さは1つも直っていない。苦情も来ない。誰も気づいていないからである。</p>
+<p>犯人は、<code>clone</code>である。これは、値を複製する命令である。プログラムは高さを複製し、複製のほうを直した。複製は誰にも見られないまま片づけられ、元の高さが画面に出た。</p>
+<figure class="moving">
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch00/two-cities.svg" alt="元の高さは12、45、30のままで、複製だけが15、48、33になっている"><span class="img-wrapper"><img src="images/ch00/two-cities.svg" alt="元の高さは12、45、30のままで、複製だけが15、48、33になっている"></span></label></p>
+</div>
+
+<figcaption><b>図0-2</b>直ったのは、複製のほうだった</figcaption>
+</figure>
+<p>実は、手がかりは最初から画面に出ていた。出力0-1は、<code>clone</code>を付ける前のコードで出たエラーである。AIは、このエラーを消すために<code>clone</code>を付けた。</p>
+<p class="cap wide"><b>出力0-1</b>最初に出たエラー(要点の3か所だけを抜き出し、番号は本書で付けた)</p>
+
+<pre class="marked wide"><b data-n="1"></b> error[E0382]: borrow of moved value: `heights`
+
+<b data-n="2"></b> note: consider changing this parameter type in function `add_floor` to borrow instead if owning the value isn't necessary
+
+<b data-n="3"></b> help: consider cloning the value if the performance cost is acceptable
+   |
+ 9 |     add_floor(heights.clone());
+   |                      ++++++++</pre>
+
+<p>1番は、何が起きたかである。関数に譲ってしまった<code>heights</code>を、後で使おうとしている、という意味である。詳しくは、第3章で説明する。2番と3番は、直し方の提案である。2番は、「渡し方を変えて、値を貸すだけにしてはどうか」。3番は、「値を複製してはどうか」。どちらを選んでも、エラーは消せる。しかし、元の高さを直す道につながっていたのは、2番のほうだった。</p>
+<p>コンパイラは、2つの道を示してくれた。どちらが自分のやりたいことに合うのかまでは、教えてくれない。</p>
+<p>このプログラムは、第4章で直す。そのとき、元の高さが本当に変わる。</p>
+<h2 id="03-aiの時代に学ぶ理由"><a class="header" href="#03-aiの時代に学ぶ理由">0.3 AIの時代に学ぶ理由</a></h2>
+<p>AIがコードを書く時代に、なぜあえて言語を学ぶのか。</p>
+<p>動くものを手に入れるだけなら、言語を学ぶ必要は薄れたようにも見える。けれども、リスト0-2に足りなかったのは、コードではない。「これは複製を直しているだけだ」と気づく目である。</p>
+<p>出てきたコードがなぜ動くのか。なぜコンパイラに拒まれるのか。その直し方は、やりたかったことに合っているのか。それを判断できるようになると、AIの使い方も変わる。答えを待つだけでなく、頼み方を選び、出てきたものを確かめ、直させることができる。</p>
+<h2 id="04-この本の読者"><a class="header" href="#04-この本の読者">0.4 この本の読者</a></h2>
+<p>次のような人に向けて書いた。</p>
+<ul>
+<li>普段から、PythonやTypeScriptなどでコードを書いている。</li>
+<li>Rustは初めてである。</li>
+<li>AIが書いたコードを、自分で読んで判断できるようになりたい。</li>
+</ul>
+<p>CやC++の知識は必要ない。メモリの話は、最初から説明する。</p>
+<p>一方、プログラミングそのものが初めての人と、すでにRustを仕事で使っている人は、対象にしていない。変数、関数、テスト、Git、ターミナルがどういうものかは、説明しない。Rustでの書き方は、第2章から順に説明する。</p>
+<h2 id="05-やることやらないこと"><a class="header" href="#05-やることやらないこと">0.5 やること、やらないこと</a></h2>
+<p>この本の終点は、ファイルを読んで変換する小さな道具を、自分で作れるようになることである。そのために必要かどうかで、扱うことを決めた。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>内容</th></tr>
+</thead>
+<tbody>
+<tr><td><b class="nw">書けるようになる</b></td><td>基本の文法とテスト(第2章)、所有権と借用(第3章、第4章)、<code>struct</code>、<code>enum</code>、<code>match</code>(第5章)、エラー処理(第6章)、コレクションと文字列(第7章)、トレイトとジェネリクス(第8章)、クロージャとイテレータ(第9章)、ライフタイムの注釈(第10章)、ファイルを読み書きするコマンド(第12章)</td></tr>
+<tr><td><b class="nw">読めるようになる</b></td><td>C言語の短いコード(第1章)、並列処理(第11章)、モジュールの分け方(第12章)</td></tr>
+<tr><td><b class="nw">扱わない</b></td><td>非同期処理(<code>async</code>)とWebサーバー、<code>unsafe</code>の書き方、マクロの自作、<code>Rc</code>と<code>RefCell</code>を使った設計、組み込み、WebAssembly、他言語との連携</td></tr>
+</tbody>
+</table>
+</div>
+<p>「読めるようになる」に挙げたものは、AIやほかの人が書いたコードによく出てくる。自分で一から書けなくても、意味が分かれば先へ進める。「扱わない」に挙げたものを学びたくなったら、<a href="appendix.html#付録d-公式本との対応">付録D</a>で、次に読む資料を探すとよい。</p>
+<h3 id="読み終えたら"><a class="header" href="#読み終えたら">読み終えたら</a></h3>
+<p>最後のページを閉じるころ、次のことが自分の力でできる。</p>
+<ul>
+<li>所有権、借用、ライフタイムのエラーを読み、原因を説明して直せる。</li>
+<li><code>struct</code>、<code>enum</code>、トレイトを使って、小さなプログラムを設計できる。</li>
+<li>失敗を<code>Result</code>と<code>?</code>で扱い、<code>unwrap</code>を使ってよい場面を判断できる。</li>
+<li>ファイルを読み、変換し、書き出すコマンドを、テスト付きで作れる。</li>
+<li>AIが書いたRustのコードを読み、なぜその書き方なのかを説明できる。</li>
+</ul>
+<p>知らない言葉が並んでいても、心配しなくてよい。どれも、この本の中で1つずつ出会う。</p>
+<h2 id="06-なぜrustか"><a class="header" href="#06-なぜrustか">0.6 なぜRustか</a></h2>
+<p>1つ目の理由は、一人で学んでいても、間違いに気づきやすいことである。Rustのコンパイラは、<a href="https://doc.rust-lang.org/book/ch00-00-introduction.html">門番の役をする</a>。コードに見つけにくい誤りがあると、そこで止める。しかも、どこが、なぜ悪いのかを文章で返す。夜中に一人で書いていても、返事をくれる相手がいる。</p>
+<p>2つ目は、多くの言語が裏で片づけてくれるメモリの仕組みを、安全に学べることである。Rustは、<a href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html">ガベージコレクションなしでメモリの安全性を保つ</a>。その確認の多くを、実行する前に済ませる。</p>
+<p>3つ目は、実際の仕事で使われていることである。Androidでは、新しいコードをRustなどのメモリ安全な言語へ移していった結果、<a href="https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html">脆弱性のうちメモリの安全性に関わるものの割合が、2019年の76%から2024年には24%に下がった</a>。</p>
+<p>ただし、Rustなら間違えない、という話ではない。リスト0-2のプログラムは、コンパイラを通ったのに、結果が間違っていた。コンパイラが見つける誤りと、人が見つける誤りがある。その境目を知ることも、本書の目的である。</p>
+<aside class="note">
+<p><strong>C++が向く場面</strong></p>
+<p><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/programming-with-cplusplus-in-unreal-engine">Unreal Engine</a>のようにC++を前提とする環境で開発するときや、すでにあるC++のプログラムを育てるときは、C++を学ぶほうが近道になる。</p>
+</aside>
+<h2 id="07-rustはなぜ生まれたのか"><a class="header" href="#07-rustはなぜ生まれたのか">0.7 Rustはなぜ生まれたのか</a></h2>
+<p>Rustの決まりには、厳しすぎると感じるものがある。物の持ち主は1人だけ。貸すときは、読むだけなのか、書き換えるのかを先に決める。どれも、作った人の趣味ではない。理由があって、そうなった。</p>
+<p>理由を知ると、決まりは暗記するものから、納得できるものに変わる。少し遠回りをして、Rustが生まれる前から話を始めよう。図0-3は、その道のりである。2本の道が出会う赤い点で、Rustが生まれる。</p>
+<figure>
+<div class="plate wide">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch00/history.svg" alt="速さを選ぶ道と、安全を選ぶ道が、2006年に出会い、そこでRustが生まれる。速さの道には、1972年ごろに生まれたC言語と、1988年に広がったワームがある。安全の道には、1950年代の終わりに片づけ係を雇ったLispがある。Rustの道は、2009年のMozillaの支援、2014年に外し終えた片づけ係、2015年の最初の正式版、2021年にできたRustの財団、2025年のLinuxでの本採用へ続く"><span class="img-wrapper"><img src="images/ch00/history.svg" alt="速さを選ぶ道と、安全を選ぶ道が、2006年に出会い、そこでRustが生まれる。速さの道には、1972年ごろに生まれたC言語と、1988年に広がったワームがある。安全の道には、1950年代の終わりに片づけ係を雇ったLispがある。Rustの道は、2009年のMozillaの支援、2014年に外し終えた片づけ係、2015年の最初の正式版、2021年にできたRustの財団、2025年のLinuxでの本採用へ続く"></span></label></p>
+</div>
+
+<figcaption><b>図0-3</b>Rustまでの道と、Rustの道</figcaption>
+</figure>
+<h3 id="速さを選んだ言語"><a class="header" href="#速さを選んだ言語">速さを選んだ言語</a></h3>
+<p>1970年代の初め、ベル研究所のデニス・リッチーが、<a href="https://csapp.cs.cmu.edu/2e/docs/chistory.html">Unixという基本ソフトを書くための言語を作った</a>。C言語である。</p>
+<p>Cは、メモリをほとんどそのまま触らせてくれる。借りた場所をいつ返すのか、配列の端を越えていないか。確かめるのは、書く人の仕事である。その代わりに、無駄がなくて速い。いまもOSや機器を動かすソフトの多くは、Cと、その後継のC++で書かれている。</p>
+<p>ただし、人は間違える。1988年11月2日の夜、<a href="https://www.rfc-editor.org/rfc/rfc1135">ワームと呼ばれるプログラムが、ネットワークにつながったコンピューターへ次々に広がった</a>。手口の1つは、受け取るプログラムの用意した場所に、入りきらない長さの文字を送りつけ、メモリをあふれさせることだった。</p>
+<p>それから30年たっても、事情は変わらなかった。Microsoftは2019年に、<a href="https://www.microsoft.com/en-us/msrc/blog/2019/07/a-proactive-approach-to-more-secure-code">毎年見つかる自社製品の脆弱性の約70%が、メモリの扱いの誤りによるものだ</a>と公表している。もっと気をつけよう、では解決しないのである。</p>
+<h3 id="安全を選んだ言語"><a class="header" href="#安全を選んだ言語">安全を選んだ言語</a></h3>
+<p>別の道もあった。1950年代の終わりに作られたLispは、<a href="https://www-formal.stanford.edu/jmc/history/lisp/node3.html">メモリを返す指示を人に書かせず、足りなくなったら、使われていない場所を自動で集めて回る</a>ことにした。ガベージコレクションである。いわば、専属の片づけ係を雇った。細かいやり方は違うが、JavaやPython、TypeScriptのもとになったJavaScriptも、この道の先にある。</p>
+<p>書く人は、片づけを忘れていられる。その代わり、片づけ係はプログラムと一緒に動くので、働く分の時間とメモリを使う。いつ片づけに来るのかも、細かくは決めにくい。多くの仕事では困らないが、OSやブラウザの心臓部では、それが重荷になることがある。</p>
+<p>速さを取れば、片づけは人の責任になる。安全を取れば、片づけ係の費用がかかる。長いあいだ、どちらかを選ぶのが普通だった。</p>
+<h3 id="21階までの階段"><a class="header" href="#21階までの階段">21階までの階段</a></h3>
+<p>2006年、カナダのバンクーバーで、1人のプログラマーが家に帰ってきた。Mozillaで働くグレイドン・ホア、29歳である。自宅は21階にある。ところが、エレベーターが止まっていた。ソフトウェアが落ちたのである。</p>
+<p>階段を上りながら、ホアは腹を立てた。<a href="https://www.technologyreview.com/2023/02/14/1067869/rust-worlds-fastest-growing-programming-language/">コンピューターの仕事をしている自分たちが、落ちないエレベーター1つ作れないなんて、ばかげている</a>。</p>
+<p>ホアは、<a href="https://www.infoq.com/news/2012/08/Interview-Rust/">空いた時間に</a>新しい言語を作りはじめた。Rustの誕生である。ソフトウェアがこうして落ちるとき、メモリの扱いの誤りが原因になっていることは多い。目指したのは、速さを保ったまま、その誤りを起こさない言語だった。Rustという名前は、鉄のさびではなく、<a href="https://www.technologyreview.com/2023/02/14/1067869/rust-worlds-fastest-growing-programming-language/">「生き延びるために、過剰なほど作り込まれた」</a>丈夫な菌類からもらったものだという。</p>
+<p>面白いのは、材料が新しくなかったことである。ホアは、<a href="https://www.infoq.com/news/2012/08/Interview-Rust/">1970年代の終わりから80年代の初めの言語にあった考えを、もう一度生かしたかった</a>と語っている。Rustの公式の資料も、<a href="https://doc.rust-lang.org/reference/influences.html">「Rustは、特に独創的な言語ではない」</a>と認めて、手本にした言語を並べている。持ち主がいなくなったら片づける考え(第3章)はC++、形で場合を分けるパターンマッチ(第5章)は、MLという古い言語の仲間から来た。型に「できること」を持たせる仕組み(第8章)の手本は、Haskellである。物を貸す仕組み(第4章)のもとには、<a href="https://cyclone.thelanguage.org/">Cを安全にしようとした研究用の言語Cyclone</a>がある。よい考えは、すでにあった。仕事で使える1つの言語に、まとまっていなかったのである。</p>
+<h3 id="ブラウザを作り直す"><a class="header" href="#ブラウザを作り直す">ブラウザを作り直す</a></h3>
+<p>2009年、<a href="https://www.technologyreview.com/2023/02/14/1067869/rust-worlds-fastest-growing-programming-language/">MozillaがRustを正式に支援することを決めた</a>。よりよいブラウザを作れる、と考えたからである。</p>
+<p>ブラウザは、誰が作ったのか分からないページを次々に開く。遅ければ使ってもらえない。誤りがあれば、そこから攻撃される。しかも、複数の処理を同時に進めて、コンピューターの力を使い切りたい。Mozillaは、<a href="https://www.infoq.com/news/2012/08/Interview-Rust/">C++より安全で、同時に動かしやすい技術でブラウザを作り直そうとした</a>。そのための実験がServoというブラウザで、Rustで書かれた。</p>
+<h3 id="捨てていまの形になる"><a class="header" href="#捨てていまの形になる">捨てて、いまの形になる</a></h3>
+<p>初めのRustには、<a href="https://www.infoq.com/news/2012/08/Interview-Rust/">片づけ係も、グリーンスレッドという、たくさんの処理を自分で切り替えて動かす仕組みも入っていた</a>。いまのRustには、どちらもない。</p>
+<p>持ち主と貸し借りをコンパイラが確かめれば、片づけ係がいなくても安全を保てる。確かめきれない所には<code>unsafe</code>という印を付けて、そこだけは人が責任をもつ。そう分かってくると、開発者たちは、片づけ係を少しずつ言語から外し、<a href="https://doc.rust-lang.org/releases.html#version-0120-2014-10-09">2014年にはすべてなくした</a>。続いて<a href="https://blog.rust-lang.org/2015/01/09/Rust-1.0-alpha/">グリーンスレッドも外した</a>。<a href="https://blog.rust-lang.org/2014/09/15/Rust-1.0/">処理の切り替えはOSに任せるほうが、無駄なく動く</a>からである。残ったのは「動かす前に確かめる」という考えである。ホア自身も、2013年に開発の中心を離れた。</p>
+<p>2015年5月15日、<a href="https://blog.rust-lang.org/2015/05/15/Rust-1.0/">最初の正式版が出た</a>。それまでは書き方が何度も変わっていたが、この日からは、動いているコードを壊すような変更を原則としてしない、と約束した。そのうえで、<a href="https://blog.rust-lang.org/2014/10/30/Stability/">6週間ごとに新しい版を出す</a>。</p>
+<h3 id="1つの会社からみんなの言語へ"><a class="header" href="#1つの会社からみんなの言語へ">1つの会社から、みんなの言語へ</a></h3>
+<p>2020年8月、<a href="https://blog.rust-lang.org/2020/08/18/laying-the-foundation-for-rusts-future/">Mozillaが約250人の削減を発表し、Rustの開発に関わる人もその中にいた</a>。それでも、開発は止まらなかった。翌年の2月には、<a href="https://rustfoundation.org/news/2021-02-08-hello-world/">AWS、Huawei、Google、Microsoft、Mozillaが創設に加わったRust Foundation</a>が活動を始めた。</p>
+<p>そして2025年12月、<a href="https://lwn.net/Articles/1049831/">Linuxの中心部を開発する人たちが、Rustはもう実験ではない、と合意した</a>。Cは、Unixを書くために生まれた言語である。そのUnixを手本に、Cで作られてきたのがLinuxである。いまも大部分はCだが、その中に、Rustの席ができた。</p>
+<p>ここまでの出来事は、これから学ぶ決まりの理由になっている。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>起きたこと</th><th>Rustの答え</th><th>学ぶ章</th></tr>
+</thead>
+<tbody>
+<tr><td>人が気をつけても、片づけを間違える</td><td>持ち主を1人に決め、いなくなったら片づける</td><td>第3章</td></tr>
+<tr><td>片づけ係を雇うと、費用がかかる</td><td>貸し借りを、動かす前にコンパイラが確かめる</td><td>第4章、第10章</td></tr>
+<tr><td>同時に動く処理が増えた</td><td>順番を決めずに、同時に書き換えるコードを通さない</td><td>第11章</td></tr>
+</tbody>
+</table>
+</div>
+<p>どれも、間違いを動かす前に見つけ、人の注意深さに頼らない、という考えから来ている。コンパイラに突き返されたら、21階まで階段を上った人を思い出すとよい。</p>
+<h2 id="08-12日の道のり"><a class="header" href="#08-12日の道のり">0.8 12日の道のり</a></h2>
+<p>最後の第12章では、灯台の記録帳を作る。来た人をファイルに書き残し、次に動かしたときに読む道具である。何度動かしても「1回目の来訪」と出たリスト0-1が、12日目に、続きから始まるようになる。</p>
+<p>第12章までの道のりを、6つに分けた。第1章が1日目、第12章が12日目にあたる。いま読んでいる第0章は、始める前の日に済ませておく。</p>
+<div class="route">
+<section><b>そろえる</b><span class="day">0日目</span><span>道具を入れる</span><span class="ch">第0章 Rustを始める</span></section>
+<section><b>壊す</b><span class="day">1日目</span><span>Cで事故を起こし、Rustが防ぐものを知る</span><span class="ch">第1章 Cで事故を起こす</span></section>
+<section><b>つかむ</b><span class="day">2〜4日目</span><span>値の持ち主を知る。第4章で、リスト0-2が直る</span><span class="ch">第2章 cargoで動かす</span><span class="ch">第3章 所有権</span><span class="ch">第4章 借用とスライス</span></section>
+<section><b>組み立てる</b><span class="day">5〜8日目</span><span>形を決め、失敗に備える</span><span class="ch">第5章 構造体とenum</span><span class="ch">第6章 エラー処理</span><span class="ch">第7章 コレクションと文字列</span><span class="ch">第8章 トレイトとジェネリクス</span></section>
+<section><b>使いこなす</b><span class="day">9〜11日目</span><span>短く書き、参照の関係を示し、同時に動くコードを読む</span><span class="ch">第9章 クロージャとイテレータ</span><span class="ch">第10章 ライフタイム</span><span class="ch">第11章 並列処理</span></section>
+<section><b>残す</b><span class="day">12日目</span><span>学んだことを組み合わせ、続きから始まる道具を作る</span><span class="ch">第12章 灯台の記録帳を作る</span></section>
+</div>
+
+<h2 id="09-本書の読み方"><a class="header" href="#09-本書の読み方">0.9 本書の読み方</a></h2>
+<p>この本では、コードをわざと壊す。エラーは失敗の印ではなく、読むための教材である。多くの章で、次の4つを繰り返す。</p>
+<div class="steps">
+<ol>
+<li>予想する。動かす前に、何が起きるかを言葉にしてみる。</li>
+<li>壊す。わざと間違えて、コンパイラの返事を読む。</li>
+<li>直す。エラーが消えたかではなく、やりたいことに合っているかで選ぶ。</li>
+<li>解く。章の終わりの演習を、自分の手で解く。</li>
+</ol>
+</div>
+
+<p>1日に1章、2時間以内で終わる分量を目安にしている。演習は、基本と応用までがその日の分である。挑戦は、時間の余った日のために置いてある。急がなくてよい。1日1節でも、道は進む。</p>
+<p>第1章からは、1章ごとに、街の明かりが1つ増える。最後の章で、12の場所すべてに明かりがともる。</p>
+<p>演習で詰まったら、3段階のヒントを1つずつ開いてみよう。AIに聞くときは、答えではなくヒントを頼むとよい。答えだけを受け取ると、リスト0-2と同じことが、もう一度起きるからである。</p>
+<h3 id="本書の表記"><a class="header" href="#本書の表記">本書の表記</a></h3>
+<ul>
+<li>紺色のページは夜の物語、白いページは昼の解説である。</li>
+<li>リスト4-2は、第4章の2つ目のコードを指す。図も同じである。</li>
+<li>リストの題の右に<code>src/main.rs</code>のような名前があれば、それがコードを書くファイルである。</li>
+<li>出力の左にある色つきの番号は、説明のために本書で付けた。</li>
+<li>エラーの文面は、Rustの版によって少し変わることがある。<code>E0382</code>のような番号と、指している場所が同じなら、同じエラーである。</li>
+<li>右上に<span class="moving"></span>(丸に三角の印)が付いた図は動く。図は、押すと大きくなる。</li>
+<li>左に青い線のある小さな文章は、補足である。読み飛ばしてもよい。</li>
+<li>ページは、端を押すか、←と→のキーでめくる。</li>
+<li>縦に続けて読むときは、右上の「スクロールで読む」を押す。</li>
+</ul>
+<h2 id="010-環境構築"><a class="header" href="#010-環境構築">0.10 環境構築</a></h2>
+<p>ここからは、Rustのコードを書いて動かすための道具を、自分のパソコンに入れる。第1章からCとRustの両方を動かすので、先に済ませておく。</p>
+<p>対象は、macOSとLinuxである。Windowsの手順は扱わないので、<a href="https://rust-lang.org/tools/install/">公式のインストールページ</a>を参照してほしい。</p>
+<h3 id="3つの道具の役割"><a class="header" href="#3つの道具の役割">3つの道具の役割</a></h3>
+<p>Rustを入れると、名前の似たコマンドがいくつも増える。転校した日と同じで、初めは名前と役目が結びつかない。最初に区別しておきたいのは、次の3つである。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>コマンド</th><th>役割</th><th>PythonやTypeScriptで近いもの</th></tr>
+</thead>
+<tbody>
+<tr><td><code>rustup</code></td><td>Rust本体を入れ、更新し、切り替える</td><td><code>pyenv</code>、<code>nvm</code></td></tr>
+<tr><td><code>rustc</code></td><td>Rustのコードを、実行できるファイルに変換する</td><td><code>tsc</code>。ただし、<code>tsc</code>が書き出すのはJavaScriptである</td></tr>
+<tr><td><code>cargo</code></td><td>プロジェクトの作成、実行、テスト、ライブラリの取得をまとめて行う</td><td><code>pip</code>や<code>npm</code>に、テストの道具を合わせたもの</td></tr>
+</tbody>
+</table>
+</div>
+<p>コードを実行できる形に変換することを、コンパイル(compile)と呼ぶ。<code>rustc</code>のように、コンパイルをするプログラムを、コンパイラ(compiler)と呼ぶ。Pythonでは<code>python main.py</code>でコードをそのまま動かし、TypeScriptではJavaScriptに変換して動かす。Rustでは、パソコンがそのまま実行できるファイルに変換して動かす。</p>
+<p>普段の作業で打つのは、ほとんどが<code>cargo</code>である。<code>cargo</code>は、必要なときに<code>rustc</code>を呼び出す。</p>
+<p><code>rustc</code>と<code>cargo</code>などの一式を、ツールチェーン(toolchain)と呼ぶ。<code>~/.cargo/bin</code>に置かれる<code>rustc</code>と<code>cargo</code>は、コンパイラなどの本体ではない。<a href="https://rust-lang.github.io/rustup/concepts/index.html#how-rustup-works">選ばれているツールチェーンへ処理を渡す中継役</a>である。この仕組みのおかげで、<code>rustup</code>で本体を更新しても、打つコマンドは変わらない。</p>
+<h3 id="手順1-cコンパイラを用意する"><a class="header" href="#手順1-cコンパイラを用意する">手順1: Cコンパイラを用意する</a></h3>
+<p>Rustより先に、Cコンパイラを用意する。理由は2つある。</p>
+<ul>
+<li>第1章でCのプログラムを動かす。</li>
+<li>Rustは、コンパイルした部品を1つの実行ファイルにつなぐために、リンカ(linker)というプログラムを使う。<a href="https://doc.rust-lang.org/book/ch01-01-installation.html#installing-rustup-on-linux-or-macos">リンカは、多くの場合Cコンパイラと一緒に入る</a>。</li>
+</ul>
+<p>まず、すでに入っているかを確かめる。</p>
+<pre><code class="language-bash">cc --version
+</code></pre>
+<p>コンパイラの名前とバージョンが表示されたら、次の「動くかを確かめる」に進む。macOSでは、バージョンの代わりに、道具のインストールを勧める画面が出ることがある。その画面で「インストール」を選んだら、終わるまで待ち、もう一度<code>cc --version</code>を実行する。</p>
+<h4 id="入っていないとき"><a class="header" href="#入っていないとき">入っていないとき</a></h4>
+<p>macOSでは、次のコマンドで<a href="https://developer.apple.com/library/archive/technotes/tn2339/_index.html">AppleのCommand Line Tools</a>を入れる。画面の案内に従って進める。</p>
+<pre><code class="language-bash">xcode-select --install
+</code></pre>
+<p>Ubuntuでは、<a href="https://code.visualstudio.com/docs/cpp/config-linux#_ensure-gcc-is-installed"><code>build-essential</code>というパッケージ</a>を入れる。</p>
+<pre><code class="language-bash">sudo apt-get update
+sudo apt-get install build-essential
+</code></pre>
+<p>ほかのLinuxでは、使っている配布元の説明に従い、GCCかClangを入れる。</p>
+<p>終わったら、もう一度<code>cc --version</code>を実行し、バージョンが表示されることを確かめる。</p>
+<h4 id="動くかを確かめる"><a class="header" href="#動くかを確かめる">動くかを確かめる</a></h4>
+<p>小さなCのプログラムを作り、コンパイルして動かす。次のコマンドは一時フォルダの中で作業するので、手元のファイルには影響しない。</p>
+<pre><code class="language-bash">cd "$(mktemp -d)"
+cat &gt; hello.c &lt;&lt;'EOF'
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf("C compiler works\n");
+    return 0;
+}
+EOF
+cc hello.c -o hello
+./hello
+</code></pre>
+<p>次のように表示されたら成功である。Cの書き方は第1章で説明するので、ここでは読めなくてよい。</p>
+<pre><code class="language-text">C compiler works
+</code></pre>
+<h3 id="手順2-rustを入れる"><a class="header" href="#手順2-rustを入れる">手順2: Rustを入れる</a></h3>
+<p>まず、Rustがまだ入っていないことを確かめる。</p>
+<pre><code class="language-bash">rustc --version
+</code></pre>
+<p><code>command not found</code>のように、コマンドがないと表示されたら、このまま進む。バージョンが表示されたら、Rustはすでに入っている。先に、0.11節の「すでにRustがある」を読んでほしい。</p>
+<h4 id="何が変わるのかを先に知る"><a class="header" href="#何が変わるのかを先に知る">何が変わるのかを先に知る</a></h4>
+<p>インストーラーは、ホームフォルダに2つのフォルダを作り、シェルの設定ファイルに1行を書き足す。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>場所</th><th>中身</th></tr>
+</thead>
+<tbody>
+<tr><td><code>~/.cargo</code></td><td><code>bin</code>フォルダに、<code>rustup</code>、<code>rustc</code>、<code>cargo</code>などのコマンドが入る。<code>cargo</code>が取得した<a href="https://doc.rust-lang.org/cargo/guide/cargo-home.html">ライブラリの保管場所</a>も兼ねる</td></tr>
+<tr><td><code>~/.rustup</code></td><td><a href="https://rust-lang.github.io/rustup/environment-variables.html">ツールチェーンの本体と、<code>rustup</code>の設定</a>が入る</td></tr>
+</tbody>
+</table>
+</div>
+<p>シェルの設定ファイルに書き足されるのは、次の1行である。</p>
+<pre><code class="language-bash">. "$HOME/.cargo/env"
+</code></pre>
+<p>この行は、<code>~/.cargo/env</code>というファイルを読み込む。そのファイルは、<code>~/.cargo/bin</code>が<code>PATH</code>になければ先頭に加える。<code>PATH</code>は、シェルがコマンドを探すフォルダの一覧である。</p>
+<p>書き足す先は、使えるシェルによって変わる。<a href="https://github.com/rust-lang/rustup/blob/stable/src/cli/self_update/shell.rs">インストーラーのソースコード</a>では、主なシェルについて次のように決めている。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ファイル</th><th>書き足す条件</th></tr>
+</thead>
+<tbody>
+<tr><td><code>~/.profile</code></td><td>常に書き足す。なければ作る</td></tr>
+<tr><td><code>~/.bash_profile</code>、<code>~/.bash_login</code>、<code>~/.bashrc</code></td><td>すでにあるファイルにだけ書き足す</td></tr>
+<tr><td><code>~/.zshenv</code></td><td>zshが使えるときに書き足す。なければ作る</td></tr>
+</tbody>
+</table>
+</div>
+<p>普段使っていないシェルの設定ファイルにも、書き足されることがある。設定を変えられたくない場合は、<a href="https://rust-lang.github.io/rustup/installation/other.html"><code>--no-modify-path</code>という指定</a>がある。そのときは、<code>PATH</code>を自分で設定する。</p>
+<h4 id="インストールする"><a class="header" href="#インストールする">インストールする</a></h4>
+<p>次のコマンドは、<a href="https://rust-lang.org/tools/install/">公式のインストールページ</a>に載っているものである。インストール用のスクリプトを取得し、そのまま実行する。</p>
+<pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+</code></pre>
+<p>中身を見てから実行したい場合は、先に次のコマンドで読める。<code>q</code>を押すと終わる。</p>
+<pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | less
+</code></pre>
+<p>実行すると、フォルダの場所と、書き換える設定ファイルの一覧が英語で表示される。続いて、次の3つから選ぶように求められる。</p>
+<pre><code class="language-text">1) Proceed with standard installation (default - just press enter)
+2) Customize installation
+3) Cancel installation
+</code></pre>
+<p>表示された場所を確かめ、問題がなければEnterキーを押す。1の標準のインストールが始まる。やめる場合は3を選ぶ。</p>
+<p><code>Rust is installed now. Great!</code>と表示されたら、インストールは終わりである。</p>
+<h4 id="入ったかを確かめる"><a class="header" href="#入ったかを確かめる">入ったかを確かめる</a></h4>
+<p>新しいターミナルを開く。開いたままのターミナルには、<code>PATH</code>の変更がまだ反映されていないためである。</p>
+<p>新しいターミナルで、3つのコマンドを順に実行する。</p>
+<pre><code class="language-bash">rustup --version
+rustc --version
+cargo --version
+</code></pre>
+<p>それぞれバージョンが表示されたら成功である。<code>rustc</code>の表示は、<a href="https://doc.rust-lang.org/book/ch01-01-installation.html#troubleshooting">次の形</a>になる。<code>x.y.z</code>がバージョンで、括弧の中は、元になったソースコードの識別番号と日付である。</p>
+<pre><code class="language-text">rustc x.y.z (abcabcabc yyyy-mm-dd)
+</code></pre>
+<p>第2章で使う、コードを整える<code>rustfmt</code>と、書き方の改善点を指摘する<code>clippy</code>も、<a href="https://rust-lang.github.io/rustup/concepts/profiles.html">標準のインストールに含まれる</a>。次のコマンドで確かめる。</p>
+<pre><code class="language-bash">cargo fmt --version
+cargo clippy --version
+</code></pre>
+<h3 id="手順3-最初のプログラムを動かす"><a class="header" href="#手順3-最初のプログラムを動かす">手順3: 最初のプログラムを動かす</a></h3>
+<p>Rustが入ったので、コンパイルから実行までを一度通してみる。ホームフォルダに、練習用のプロジェクト<code>rust_12_nights</code>を作る。名前は、本書の題の『Rustと十二の夜』から取った。作るのは、この1回だけである。第2章から第11章までの本文のコードも、この<code>rust_12_nights</code>に書いて動かす。</p>
+<pre><code class="language-bash">cd ~
+cargo new rust_12_nights
+cd rust_12_nights
+cargo run
+</code></pre>
+<p><code>cargo new</code>は、設定ファイルの<code>Cargo.toml</code>と、コードの<code>src/main.rs</code>を作る。Gitの管理も始めるので、<code>.git</code>と<code>.gitignore</code>もできる。この<a href="https://doc.rust-lang.org/book/ch01-03-hello-cargo.html#creating-a-project-with-cargo"><code>src/main.rs</code>には、最初から短いプログラムが入っている</a>。</p>
+<p><code>cargo run</code>は、コードをコンパイルし、続けて実行する。コンパイルの経過に続いて、最後の行に次のように表示されたら成功である。</p>
+<pre><code class="language-text">Hello, world!
+</code></pre>
+<p><code>cargo</code>の使い方は、第2章で詳しく説明する。</p>
+<h3 id="手順4-エディタを整える"><a class="header" href="#手順4-エディタを整える">手順4: エディタを整える</a></h3>
+<p>エディタは、使い慣れたもので構わない。本書では、Visual Studio Code(以下、VS Code)を例にする。</p>
+<p>VS Codeには、<code>rust-analyzer</code>という拡張機能を入れる。<code>rust-analyzer</code>は、エディタにコードの情報を渡す言語サーバー(language server)である。入力の補完、型の表示、誤りの指摘などを受け持つ。</p>
+<ol>
+<li>VS Codeを開いていたら、いったん終了して開き直す。macOSでは、窓を閉じるだけでは終了しないので、<code>Command+Q</code>を押す。<a href="https://code.visualstudio.com/docs/languages/rust#_installation"><code>PATH</code>の変更を反映するため</a>である。</li>
+<li>拡張機能の画面を開く。macOSでは<code>Shift+Command+X</code>、Linuxでは<code>Ctrl+Shift+X</code>を押す。</li>
+<li><code>rust-analyzer</code>を検索し、発行元が「The Rust Programming Language」のものを入れる。</li>
+<li>「ファイル」メニューからフォルダを開く操作を選び、手順3で作った<code>rust_12_nights</code>を開く。フォルダを信頼するかを聞かれたら、自分で作ったものなので信頼する。</li>
+</ol>
+<p>VS Code以外のエディタでは、<code>rust-analyzer</code>を別に入れて設定する。<a href="https://rust-analyzer.github.io/book/installation.html">公式の導入手順</a>を参照してほしい。</p>
+<h4 id="動くかを確かめる-1"><a class="header" href="#動くかを確かめる-1">動くかを確かめる</a></h4>
+<p><code>src/main.rs</code>を開き、中身を次のように書き換えて保存する。</p>
+<pre><code class="language-rust">fn main() {
+    let answer = 42;
+    println!("{answer}");
+}</code></pre>
+<p><code>answer</code>の右に、薄い字で<code>: i32</code>と表示されたら、<code>rust-analyzer</code>は動いている。<code>i32</code>は整数の型の1つで、<code>rust-analyzer</code>が<a href="https://code.visualstudio.com/docs/languages/rust#_inlay-hints">推測した型を表示したもの</a>である。ファイルに文字が書き込まれたわけではない。</p>
+<p>開いた直後は、プロジェクトを調べ終わるまで表示されないことがある。画面の左下に進み具合が出るので、終わるまで待つ。</p>
+<p>最後に、<code>rust_12_nights</code>フォルダのターミナルで<code>cargo run</code>をもう一度実行する。最後の行に<code>42</code>と表示されたら、書き換えたコードが動いている。</p>
+<p><code>rust_12_nights</code>フォルダは、消さずに残しておく。第11章まで使うので、長い付き合いになる。</p>
+<h3 id="手順5-本書のコードを受け取る"><a class="header" href="#手順5-本書のコードを受け取る">手順5: 本書のコードを受け取る</a></h3>
+<p>第1章で動かすコードと、各章の演習、その解答は、1つのZIPファイルにまとめてある。</p>
+<ol>
+<li><a href="../zip/book-code.zip"><code>book-code.zip</code></a>をダウンロードする。</li>
+<li>ダウンロードしたファイルを開く。<code>book-code</code>というフォルダができる。</li>
+<li><code>book-code</code>フォルダを、ホームフォルダに移す。</li>
+</ol>
+<p>ターミナルで<code>ls ~/book-code</code>を実行し、次の4つが見えたら成功である。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>フォルダ</th><th>中身</th><th>使う章</th></tr>
+</thead>
+<tbody>
+<tr><td><code>broken</code></td><td>わざと壊したRustのコード</td><td>第1章</td></tr>
+<tr><td><code>c-code</code></td><td>C言語のコード</td><td>第1章</td></tr>
+<tr><td><code>exercises</code></td><td>演習</td><td>第2章から第12章</td></tr>
+<tr><td><code>solutions</code></td><td>演習の解答</td><td>自分で解いた後の、答え合わせ</td></tr>
+</tbody>
+</table>
+</div>
+<p>本文のコードは、手順3で作った<code>rust_12_nights</code>に書く。演習の答えは、<code>book-code</code>の<code>exercises</code>に書く。第12章だけは、本文も<code>exercises</code>のコードで進める。</p>
+<h2 id="011-うまくいかないとき"><a class="header" href="#011-うまくいかないとき">0.11 うまくいかないとき</a></h2>
+<h3 id="コマンドが見つからない"><a class="header" href="#コマンドが見つからない">コマンドが見つからない</a></h3>
+<p><code>command not found: rustc</code>などと表示されたら、<code>PATH</code>に<code>~/.cargo/bin</code>が入っていない可能性が高い。次の順に確かめる。</p>
+<ol>
+<li>ターミナルを開き直し、<code>rustc --version</code>を実行する。<a href="https://rust-lang.github.io/rustup/faq.html">公式のFAQ</a>でも、最初にこの方法を案内している。</li>
+<li>直らなければ、<code>ls ~/.cargo/bin</code>を実行する。<code>rustc</code>がなければ、インストールが終わっていない。手順2をやり直す。</li>
+<li><code>rustc</code>があれば、<code>. "$HOME/.cargo/env"</code>を実行し、もう一度<code>rustc --version</code>を試す。これで動くなら、設定ファイルの1行が読まれていない。使っているシェルの設定ファイルに、この行を書き足す。macOSの標準のシェルはzshで、設定ファイルは<code>~/.zshenv</code>である。</li>
+</ol>
+<h3 id="リンカのエラーが出る"><a class="header" href="#リンカのエラーが出る">リンカのエラーが出る</a></h3>
+<p><code>cargo run</code>で、<code>linker</code>が見つからないという内容のエラーが出たら、リンカが足りない。手順1に戻り、Cコンパイラを入れる。</p>
+<h3 id="すでにrustがある"><a class="header" href="#すでにrustがある">すでにRustがある</a></h3>
+<p>以前に<code>rustup</code>で入れたことがあれば(<code>rustup --version</code>で分かる)、入れ直さなくてよい。<code>rustup update</code>で新しい版にして、手順3へ進む。本書のコードには、古い版では動かないものがある。</p>
+<p>HomebrewやLinuxのパッケージ管理で入れたRustがあると、インストーラーが警告を出す。特に使う理由がなければ、入れたときと同じ方法で消してから、手順2をやり直すと混乱が少ない。残したい場合は、<a href="https://rust-lang.github.io/rustup/installation/already-installed-rust.html">両方を共存させる手順</a>がある。</p>
+<h3 id="型や補完が出ない"><a class="header" href="#型や補完が出ない">型や補完が出ない</a></h3>
+<ul>
+<li>開いているのが、<code>Cargo.toml</code>のあるフォルダかを確かめる。</li>
+<li>標準ライブラリのソースコードが足りない場合がある。<code>rust-analyzer</code>は<a href="https://rust-analyzer.github.io/book/installation.html#rust-standard-library">自動で入れようとする</a>が、次のコマンドで自分でも入れられる。</li>
+</ul>
+<pre><code class="language-bash">rustup component add rust-src
+</code></pre>
+<h2 id="012-更新とアンインストール"><a class="header" href="#012-更新とアンインストール">0.12 更新とアンインストール</a></h2>
+<h3 id="更新する"><a class="header" href="#更新する">更新する</a></h3>
+<p>Rustは<a href="https://rust-lang.github.io/rustup/basics.html#keeping-rust-up-to-date">6週間ごとに新しい安定版が出る</a>。次のコマンドで更新する。</p>
+<pre><code class="language-bash">rustup update
+</code></pre>
+<p>終わったら、<code>rustc --version</code>で新しいバージョンになったかを確かめる。</p>
+<h3 id="アンインストールする"><a class="header" href="#アンインストールする">アンインストールする</a></h3>
+<p>Rustが不要になったら、<a href="https://doc.rust-lang.org/book/ch01-01-installation.html#updating-and-uninstalling">次のコマンド</a>で消せる。続けるかを聞かれるので、消す場合は<code>y</code>を入力する。</p>
+<pre><code class="language-bash">rustup self uninstall
+</code></pre>
+<p><a href="https://github.com/rust-lang/rustup/blob/stable/src/cli/self_update.rs">アンインストールの処理</a>は、次の3つを行う。</p>
+<ul>
+<li><code>~/.rustup</code>を、フォルダごと消す。</li>
+<li><code>~/.cargo</code>を、フォルダごと消す。<code>cargo</code>で後から入れたコマンドや、自分で書いた<code>cargo</code>の設定も一緒に消える。</li>
+<li>シェルの設定ファイルから、書き足した1行を取り除く。</li>
+</ul>
+<p>新しいターミナルを開き、次のコマンドで消えたことを確かめる。</p>
+<pre><code class="language-bash">ls -d ~/.cargo ~/.rustup
+</code></pre>
+<p>どちらも<code>No such file or directory</code>と表示されたら、消えている。</p>
+<p>次のものは残る。</p>
+<ul>
+<li>インストーラーが新しく作った設定ファイル。中身が空の<code>~/.zshenv</code>などが残ることがある。</li>
+<li>自分で作ったプロジェクトのフォルダ</li>
+<li>Cコンパイラと、VS Codeの拡張機能</li>
+</ul>
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li><code>rustup</code>はRust本体を管理し、<code>rustc</code>はコードをコンパイルし、<code>cargo</code>は日々の作業をまとめて受け持つ。</li>
+<li>コマンドは<code>~/.cargo</code>に、本体は<code>~/.rustup</code>に置かれる。</li>
+<li><code>PATH</code>の変更は、新しく開いたターミナルから有効になる。</li>
+<li>本文のコードは<code>~/rust_12_nights</code>に、演習の答えは<code>~/book-code/exercises</code>に書く。</li>
+</ul>
+<p>第1章に進む前に、5つを確かめておこう。</p>
+<ul>
+<li><input disabled="" type="checkbox"> <code>cc --version</code>でバージョンが表示される</li>
+<li><input disabled="" type="checkbox"> <code>rustc --version</code>でバージョンが表示される</li>
+<li><input disabled="" type="checkbox"> <code>cargo run</code>でプログラムが動く</li>
+<li><input disabled="" type="checkbox"> エディタに<code>: i32</code>が表示される</li>
+<li><input disabled="" type="checkbox"> <code>ls ~/book-code</code>で、<code>c-code</code>と<code>exercises</code>が見える</li>
+</ul>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html">1.1 Installation</a></p>
+<h2 id="さあ始めよう"><a class="header" href="#さあ始めよう">さあ、始めよう</a></h2>
+<div class="opening">
+<p>わたしが昨夜のことを話しても、記録係は驚かなかった。</p>
+<p>「朝に消えるたび、前の夜のことだけ忘れてしまうんです。ノートも真っ白に戻ってしまって。……明日の私に、何か残せないでしょうか」</p>
+<p>「探してみます。満月まで、あと12日ありますから」</p>
+<p>12日しかない、と言うべきだった。満月の翌朝、わたしは次の仕事で遠い国へ発つ。</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch00/train.svg" alt="昼の野原を、列車が走っている。街のあった場所には何もなく、建物の形だけが点線で描いてある"><span class="img-wrapper"><img src="images/ch00/train.svg" alt="昼の野原を、列車が走っている。街のあった場所には何もなく、建物の形だけが点線で描いてある"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="mokuji.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch01.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="mokuji.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch01.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

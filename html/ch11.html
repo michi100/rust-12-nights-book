@@ -1,0 +1,682 @@
+<!DOCTYPE HTML>
+<html lang="ja" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第11章 並列処理 - Rustと十二の夜</title>
+
+
+        <!-- Custom HTML head -->
+        <script>
+            if (window.name === 'sp-part' && parent !== window) {
+                // 見開きの本が、次の章を読むために見えない枠で開いたとき。本文を読み終えた所で中身を渡し、残りは読まない
+                new MutationObserver((_, o) => {
+                    if (!document.querySelector('.content main ~ *')) return;
+                    o.disconnect(); parent.postMessage({ part: document.documentElement.outerHTML }, '*'); stop();
+                }).observe(document, { childList: true, subtree: true });
+            } else {
+                // 見開きに割り付ける前の本文が、一瞬見えるのを防ぐ
+                try {
+                    if (!/(print|404|toc)\.html$/.test(location.pathname) && localStorage.getItem('book-scroll') !== '1'
+                        && matchMedia('(min-width: 1000px) and (min-height: 520px)').matches) document.documentElement.classList.add('sp-wait');
+                } catch (e) { }
+            }
+        </script>
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="assets/book-04c0daac.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-294fda4a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-fe77b4ff.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rustと十二の夜</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="第11章-並列処理"><a class="header" href="#第11章-並列処理">第11章 並列処理</a></h1>
+<div class="opening">
+<p>灯台を仕上げる夜、残りの仕事を黒板に12番まで書いた。手の空いた人が1つ選び、終わったら線で消す。</p>
+<p>真夜中、「夜食」にまだ線がない。わたしは街へ走った。パンを抱えて戻ると、記録係が、おむすびを抱えて立っていた。</p>
+<p>「まだ、線がなかったので」</p>
+<p>「わたしもです」</p>
+</div>
+
+<div class="dawn">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch11/dawn.svg" alt="夜明けの黒板。10と11は消され、12と書いてある。手前にチョークが1本ある。右半分は、設計図の線だけになっている"><span class="img-wrapper"><img src="images/ch11/dawn.svg" alt="夜明けの黒板。10と11は消され、12と書いてある。手前にチョークが1本ある。右半分は、設計図の線だけになっている"></span></label></p>
+</div>
+
+<h2 id="夜が明けて"><a class="header" href="#夜が明けて">夜が明けて</a></h2>
+<p>黒板を見て同じ仕事を始めた2人は、スレッドにあたる。1本しかないチョークは、<code>Mutex</code>という型にあたる。チョークを持つ人だけが仕事を選べる、と決めれば、2人が同じ仕事を始めることはない。この章では、<code>Mutex</code>で同じ決まりを作り、第1章で数が合わなかったカウンタを直す。</p>
+<h2 id="この章の目標"><a class="header" href="#この章の目標">この章の目標</a></h2>
+<ul>
+<li>スレッドを始め、結果を受け取るコードを読める。</li>
+<li>E0373とE0277を読み、スレッドに何を渡せるかを説明できる。</li>
+<li><code>Mutex</code>、<code>Arc</code>、チャネルの役割の違いを言える。</li>
+</ul>
+<p>この章は、読めるようになることを目指す。自分で書くのは、演習1の1問だけでよい。</p>
+<h2 id="コードを書く場所"><a class="header" href="#コードを書く場所">コードを書く場所</a></h2>
+<p>この章のコードも、<code>rust_12_nights</code>の<code>src/main.rs</code>に書く。リストごとに中身を全部消して書き直し、ターミナルで<code>~/rust_12_nights</code>に移って<code>cargo run</code>を実行する。演習の答えだけは、<code>book-code</code>の<code>exercises/ch11/src/lib.rs</code>に書く。</p>
+<h2 id="111-スレッドを始める"><a class="header" href="#111-スレッドを始める">11.1 スレッドを始める</a></h2>
+<p><a href="https://doc.rust-lang.org/std/thread/fn.spawn.html"><code>thread::spawn</code></a>にクロージャを渡すと、それを動かすスレッドが始まる。</p>
+<p class="cap"><b>リスト11-1</b>2つの合計を、同時に計算する<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::thread;
+
+fn main() {
+    let handle = thread::spawn(|| (1..=1000).sum::&lt;u32&gt;());
+    let mine: u32 = (1001..=2000).sum();
+    let theirs = handle.join().unwrap();
+    println!("{theirs} + {mine} = {}", theirs + mine);
+}</code></pre>
+<pre><code class="language-text">500500 + 1500500 = 2001000
+</code></pre>
+<p><code>spawn</code>は、終わるのを待たずに、すぐ戻ってくる。その間に、<code>main</code>は自分の計算を進める。洗濯機を回している間に、米を研ぐのと同じである。<code>join</code>は、図11-1のように、スレッドが終わるのを待ち、クロージャの結果を受け取る。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch11/spawn.svg" alt="mainから別のスレッドが分かれ、joinで合流する"><span class="img-wrapper"><img src="images/ch11/spawn.svg" alt="mainから別のスレッドが分かれ、joinで合流する"></span></label></p>
+</div>
+
+<figcaption><b>図11-1</b>spawnで分かれ、joinで合流する</figcaption>
+</figure>
+<p><code>join</code>の戻り値は<code>Result</code>である。スレッドがパニックしたとき、<code>Err</code>になる。</p>
+<p><code>join</code>を忘れると、<a href="https://doc.rust-lang.org/book/ch16-01-threads.html#waiting-for-all-threads-to-finish"><code>main</code>が終わった時点で、残りのスレッドは途中でも打ち切られる</a>。</p>
+<h2 id="112-エラーe0373の読み方"><a class="header" href="#112-エラーe0373の読み方">11.2 エラーE0373の読み方</a></h2>
+<p>スレッドの中から、外の変数を使ってみる。</p>
+<p class="cap"><b>リスト11-2</b>外の変数を借りる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">use std::thread;
+
+fn main() {
+    let name = String::from("駅前ビル");
+    let handle = thread::spawn(|| {
+        println!("{name}を建てる");
+    });
+    handle.join().unwrap();
+}</code></pre>
+<p class="cap wide"><b>出力11-1</b>スレッドが変数を借りたときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0373]: closure may outlive the current function, but it borrows `name`, which is owned by the current function <b data-n="1"></b>
+ --&gt; src/main.rs:5:32
+  |
+5 |     let handle = thread::spawn(|| {
+  |                                ^^ may outlive borrowed value `name`
+6 |         println!("{name}を建てる");
+  |                    ---- `name` is borrowed here <b data-n="2"></b>
+  |
+note: function requires argument type to outlive `'static` <b data-n="3"></b>
+ --&gt; src/main.rs:5:18
+  |
+5 |       let handle = thread::spawn(|| {
+  |  __________________^
+6 | |         println!("{name}を建てる");
+7 | |     });
+  | |______^
+help: to force the closure to take ownership of `name` (and any other referenced variables), use the `move` keyword <b data-n="4"></b>
+  |
+5 |     let handle = thread::spawn(move || {
+  |                                ++++ <b data-n="5"></b>
+
+For more information about this error, try `rustc --explain E0373`.</pre>
+
+<div class="steps">
+<ol>
+<li>クロージャが、いまの関数より長く残るかもしれない。それなのに、<code>name</code>を借りている。</li>
+<li>借りているのは、ここである。</li>
+<li><code>thread::spawn</code>は、<code>'static</code>の間使えるものを求めている。</li>
+<li>直し方の候補。<code>move</code>を付けて、所有権を渡す。</li>
+<li>書き足す場所を示している。</li>
+</ol>
+</div>
+
+<p><a href="https://doc.rust-lang.org/error_codes/E0373.html">E0373</a>の理由は、第10章の案内板と同じである。スレッドがいつまで動くかを、コンパイラは決められない。<code>main</code>のほうが先に終われば、<code>name</code>は片づいてしまう。3番の<code>'static</code>は、「途中で片づくものを借りていない」という条件と読めばよい。自分のものになった<code>String</code>は、この条件を満たす。</p>
+<p>この例では<code>join</code>で待っている。しかし、<code>spawn</code>の型には「必ず<code>join</code>される」とは書いていない。助言のとおり<code>move</code>を付ければ、<code>name</code>はスレッドのものになり、先に片づく心配がなくなる。</p>
+<h2 id="113-借りて使う"><a class="header" href="#113-借りて使う">11.3 借りて使う</a></h2>
+<p>終わるまで必ず待つと決まっていれば、借りても安全である。<a href="https://doc.rust-lang.org/std/thread/fn.scope.html"><code>thread::scope</code></a>は、それを型で約束する。</p>
+<p class="cap"><b>リスト11-3</b>2つのスレッドが、同じ配列を借りる<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::thread;
+
+fn main() {
+    let heights = [12, 45, 30, 8];
+    let (left, right) = heights.split_at(2);
+
+    let total = thread::scope(|s| {
+        let a = s.spawn(|| left.iter().sum::&lt;i32&gt;());
+        let b = s.spawn(|| right.iter().sum::&lt;i32&gt;());
+        a.join().unwrap() + b.join().unwrap()
+    });
+    println!("{total} {heights:?}");
+}</code></pre>
+<pre><code class="language-text">95 [12, 45, 30, 8]
+</code></pre>
+<p><code>s.spawn</code>で始めたスレッドは、この<code>scope</code>のものになる。<code>scope</code>の波括弧を抜けるまでに、中で始めたスレッドは全部終わる。遠足で、全員が戻るまでバスが出ないのと同じである。だから、この例では<code>move</code>も複製も使わずに済み、終わった後も<code>heights</code>を使える。</p>
+<p><code>split_at</code>は、スライスを2つに分ける。どちらのスレッドも読むだけなので、第4章の「読むための参照は、同時にいくつあってもよい」という規則にも合う。</p>
+<h2 id="114-渡せる型と渡せない型"><a class="header" href="#114-渡せる型と渡せない型">11.4 渡せる型と渡せない型</a></h2>
+<p>第3章では、値の持ち主は1人だけだった。何人かで持ちたいときのために、<a href="https://doc.rust-lang.org/std/rc/struct.Rc.html"><code>Rc</code></a>という型がある。<code>Rc::clone</code>は、中身を複製せず、「使っている数」を1つ増やす。数が0になると、中身が片づく。最後に部屋を出る人が、電気を消す仕組みである。これを、スレッドに渡してみる。</p>
+<p class="cap"><b>リスト11-4</b>Rcを、別のスレッドに渡す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust compile_fail">use std::rc::Rc;
+use std::thread;
+
+fn main() {
+    let name = Rc::new(String::from("駅前ビル"));
+    let copy = Rc::clone(&amp;name);
+    let handle = thread::spawn(move || {
+        println!("{copy}を建てる");
+    });
+    handle.join().unwrap();
+    println!("{name}ができた");
+}</code></pre>
+<p class="cap wide"><b>出力11-2</b>渡せない型を渡したときのエラー(番号は本書で付け、cargoの報告は省いた)</p>
+
+<pre class="marked wide">error[E0277]: `Rc&lt;String&gt;` cannot be sent between threads safely <b data-n="1"></b>
+ --&gt; src/main.rs:7:32
+  |
+7 |       let handle = thread::spawn(move || {
+  |                    ------------- ^------
+  |                    |             |
+  |  __________________|_____________within this `{closure@src/main.rs:7:32: 7:39}`
+  | |                  |
+  | |                  required by a bound introduced by this call
+8 | |         println!("{copy}を建てる");
+9 | |     });
+  | |_____^ `Rc&lt;String&gt;` cannot be sent between threads safely
+  |
+  = help: within `{closure@src/main.rs:7:32: 7:39}`, the trait `Send` is not implemented for `Rc&lt;String&gt;` <b data-n="2"></b>
+note: required because `copy` is used within this closure <b data-n="3"></b>
+ --&gt; src/main.rs:8:20
+  |
+8 |         println!("{copy}を建てる");
+  |                    ^^^^
+note: required by a bound in `spawn` <b data-n="4"></b>
+ --&gt; /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/std/src/thread/functions.rs:125:0
+
+For more information about this error, try `rustc --explain E0277`.</pre>
+
+<div class="steps">
+<ol>
+<li><code>Rc&lt;String&gt;</code>は、スレッドの間で安全に渡せない。</li>
+<li><code>Send</code>というトレイトを、<code>Rc&lt;String&gt;</code>が持っていない。</li>
+<li><code>copy</code>を中で使ったので、クロージャ全体も渡せなくなった。</li>
+<li><code>Send</code>を求めているのは、<code>spawn</code>のトレイト境界である。</li>
+</ol>
+</div>
+
+<p><code>Rc</code>は、使っている数を、普通の足し算で数える。2つのスレッドが同時に数を変えると、第1章のカウンタと同じ事故が起きる。数が狂えば、まだ使っている値を片づけることにもなる。人が残っているのに、電気が消える。</p>
+<p>渡せるかどうかは、2つのトレイトで表される。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>トレイト</th><th>意味</th><th>持たない型の例</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://doc.rust-lang.org/std/marker/trait.Send.html"><code>Send</code></a></td><td>別のスレッドへ、値を渡してよい</td><td><code>Rc&lt;T&gt;</code></td></tr>
+<tr><td><a href="https://doc.rust-lang.org/std/marker/trait.Sync.html"><code>Sync</code></a></td><td>いくつかのスレッドから、同時に参照してよい</td><td><code>Rc&lt;T&gt;</code>、<code>RefCell&lt;T&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>RefCell&lt;T&gt;</code>は、借用の規則を、コンパイルのときではなく、実行中に調べる型である。本書では、名前だけを挙げておく。</p>
+<p>どちらも、自分で<code>impl</code>を書く場面はほとんどない。中身のフィールドが全部持っていれば、<code>struct</code>にも自動で付く。第8章のトレイト境界が、並列処理の安全も見張っていることになる。</p>
+<p>直すには、<code>Rc</code>を<a href="https://doc.rust-lang.org/std/sync/struct.Arc.html"><code>Arc</code></a>に替える。<code>Arc</code>は、割り込まれない特別な足し算で数える。中身が<code>Send</code>と<code>Sync</code>を持っていれば、<code>Arc</code>も両方を持つ。<code>String</code>は持っているので、<code>Arc&lt;String&gt;</code>なら渡せる。その分だけ、<code>Rc</code>より少し手間がかかる。</p>
+<h2 id="115-1本のチョーク"><a class="header" href="#115-1本のチョーク">11.5 1本のチョーク</a></h2>
+<p>第1章のカウンタに戻ろう。2つのスレッドが同じ変数を増やすコードは、Rustでは、E0499になった。<a href="https://doc.rust-lang.org/std/sync/struct.Mutex.html"><code>Mutex</code></a>を使うと、順番に書き込める。</p>
+<p class="cap"><b>リスト11-5</b>第1章のカウンタを直す<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::sync::Mutex;
+use std::thread;
+
+fn main() {
+    let counter = Mutex::new(0);
+    thread::scope(|s| {
+        for _ in 0..2 {
+            s.spawn(|| {
+                for _ in 0..1_000_000 {
+                    let mut number = counter.lock().unwrap();
+                    *number += 1;
+                }
+            });
+        }
+    });
+    println!("合計: {}", counter.lock().unwrap());
+}</code></pre>
+<pre><code class="language-text">合計: 2000000
+</code></pre>
+<p>何度動かしても、200万になる。数が合うのは、こんなにうれしいことだった。</p>
+<ul>
+<li><code>Mutex::new(0)</code>は、値を箱にしまう。</li>
+<li><code>lock()</code>は、チョークを借りる。ほかのスレッドが持っていれば、返ってくるまで待つ。</li>
+<li><code>number</code>は、箱の中の値を指す。<code>*number += 1</code>で書き換える。</li>
+<li><code>number</code>が片づくときに、チョークは自動で返る。第3章の、片づけの仕組みである。</li>
+<li><code>counter</code>に<code>mut</code>は必要ない。どのスレッドも、<code>counter</code>を読むために借りている。書き込むための参照は、<code>lock()</code>が、一度に1人だけへ渡す。</li>
+</ul>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch11/mutex.svg" alt="Mutexがないと2人とも11を書き、あると順番に11、12と書く"><span class="img-wrapper"><img src="images/ch11/mutex.svg" alt="Mutexがないと2人とも11を書き、あると順番に11、12と書く"></span></label></p>
+</div>
+
+<figcaption><b>図11-2</b>読む、書くの組が、割り込まれなくなる</figcaption>
+</figure>
+<p><code>lock()</code>の戻り値は<code>Result</code>である。チョークを持ったままパニックしたスレッドがあると、<a href="https://doc.rust-lang.org/std/sync/struct.Mutex.html#poisoning">中の値が中途半端かもしれないので、<code>Err</code>になる</a>。続ける意味がない場合が多く、<code>unwrap</code>がよく使われる。</p>
+<p>Cでも、同じ仕組みは使える。ただし、借りるのを忘れても、コンパイルは通る。Rustでは、値が<code>Mutex</code>の中にあるので、何人かで分け合っている間は、<code>lock()</code>を通らずに触る方法がない。</p>
+<p>黒板のたとえには、当てはまらない点がある。人はチョークを返し忘れるが、<code>Mutex</code>は、変数が片づけば必ず返る。反対に、変数を長く残しておくと、その間ずっと、ほかのスレッドを待たせてしまう。</p>
+<h2 id="116-arcと組み合わせる"><a class="header" href="#116-arcと組み合わせる">11.6 Arcと組み合わせる</a></h2>
+<p><code>thread::spawn</code>では、外の変数を借りられない。<code>Mutex</code>を何人かで持つには、<code>Arc</code>で包む。</p>
+<p class="cap"><b>リスト11-6</b>Mutexを、Arcで分け合う<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = Vec::new();
+    for _ in 0..2 {
+        let counter = Arc::clone(&amp;counter);
+        handles.push(thread::spawn(move || {
+            for _ in 0..1_000_000 {
+                *counter.lock().unwrap() += 1;
+            }
+        }));
+    }
+    for handle in handles {
+        handle.join().unwrap();
+    }
+    println!("合計: {}", counter.lock().unwrap());
+}</code></pre>
+<pre><code class="language-text">合計: 2000000
+</code></pre>
+<p>今度は、<code>lock()</code>の結果を変数に入れずに、数を足すところまで1行で書いた。その行が終わると、チョークは返る。</p>
+<figure>
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch11/arc-mutex.svg" alt="3つのArcが、ヒープにある1つのMutexを指す"><span class="img-wrapper"><img src="images/ch11/arc-mutex.svg" alt="3つのArcが、ヒープにある1つのMutexを指す"></span></label></p>
+</div>
+
+<figcaption><b>図11-3</b>Arcは持ち主を増やし、Mutexは順番を守る</figcaption>
+</figure>
+<p><code>Arc&lt;Mutex&lt;T&gt;&gt;</code>は長いが、図11-3のとおり、役割は2つに分かれている。<code>Arc</code>は「何人かで持つ」、<code>Mutex</code>は「1人ずつ触る」である。<code>Arc</code>だけでは、中身を書き換えられない。全員に場所を教えることと、順番を決めることは、別の仕事である。</p>
+<p><code>scope</code>で足りるなら、リスト11-5のほうが短い。<code>Arc</code>が必要なのは、スレッドがいつ終わるか決まっていないときである。</p>
+<h2 id="117-結果を送る"><a class="header" href="#117-結果を送る">11.7 結果を送る</a></h2>
+<p>同じ場所に書き込む代わりに、結果を送る方法もある。<a href="https://doc.rust-lang.org/std/sync/mpsc/index.html">チャネル(channel)</a>は、スレッドの間をつなぐ通り道である。</p>
+<p class="cap"><b>リスト11-7</b>高さを送り、受け取って合計する<span class="do">src/main.rs</span></p>
+
+<pre><code class="language-rust">use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (sender, receiver) = mpsc::channel();
+    for floors in [vec![12, 45], vec![30]] {
+        let sender = sender.clone();
+        thread::spawn(move || {
+            for height in floors {
+                sender.send(height).unwrap();
+            }
+        });
+    }
+    drop(sender);
+
+    let total: i32 = receiver.iter().sum();
+    println!("合計: {total}");
+}</code></pre>
+<pre><code class="language-text">合計: 87
+</code></pre>
+<figure class="moving">
+<div class="plate">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/ch11/channel.svg" alt="2つの現場の係が値を送り、集計係が1つの列から受け取る"><span class="img-wrapper"><img src="images/ch11/channel.svg" alt="2つの現場の係が値を送り、集計係が1つの列から受け取る"></span></label></p>
+</div>
+
+<figcaption><b>図11-4</b>送り主は何人いてもよく、受け取る人は1人</figcaption>
+</figure>
+<p><code>sender</code>を複製すれば、いくつものスレッドから送れる。<code>recv()</code>は、次の1つが届くまで待って受け取る。<code>receiver.iter()</code>は、それを繰り返し、<code>sender</code>が全部片づくと終わる。<code>drop(sender)</code>は、<code>main</code>に残った1つを片づけている。これを忘れると、プログラムは待ち続けて終わらない。来るはずのない最後の1通を、律義に待っているのである。</p>
+<p>送った値はムーブする。整数のような<code>Copy</code>の値なら、写しが渡る。どちらでも、送った後で、送り主が相手の値を書き換えることはできない。だから、受け取った人は、安心して使える。投函した手紙は、書き直せない。</p>
+<p>どちらのスレッドの値が先に届くかは、決まっていない。順番に意味があるなら、番号や名前を一緒に送る。</p>
+<h2 id="118-どれを選ぶか"><a class="header" href="#118-どれを選ぶか">11.8 どれを選ぶか</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>したいこと</th><th>使うもの</th></tr>
+</thead>
+<tbody>
+<tr><td>1つの仕事を分けて、全部終わるまで待つ</td><td><code>thread::scope</code></td></tr>
+<tr><td>同じ値を、順番に書き換える</td><td><code>Mutex</code></td></tr>
+<tr><td>終わりの決まらないスレッドで、値を分け合う</td><td><code>Arc</code>(書き換えるなら<code>Mutex</code>も)</td></tr>
+<tr><td>できた結果から順に、別のスレッドへ渡す</td><td>チャネル</td></tr>
+</tbody>
+</table>
+</div>
+<p>書き換える値を分け合わずに済むなら、そのほうが読みやすい。リスト11-3のように、別々に計算し、最後に1か所で合わせる形を、先に考えるとよい。</p>
+<p>コンパイラが防ぐのは、データ競合である。<a href="https://doc.rust-lang.org/nomicon/races.html">並列処理の間違いを、全部防ぐわけではない</a>。たとえば、2つのスレッドが2本のチョークを1本ずつ持ち、互いに相手の1本を待つと、どちらも永遠に進まない。「お先にどうぞ」と言えない2人である。これを、デッドロック(deadlock)と呼ぶ。コンパイルは通ってしまう。まずは、1度に借りるチョークを1本にしておく。</p>
+<p>スレッドを増やせば、必ず速くなるわけでもない。始める手間と、待つ時間がかかる。リスト11-5は、2つのスレッドで合わせて200万回もチョークを借りるので、1人で数えるより遅いことが多い。会議の人数を増やしても、早くは終わらないのと似ている。速さが目的なら、<code>cargo run --release</code>で測って比べる。</p>
+<p>配列の計算を分担させる場面では、<a href="https://docs.rs/rayon/latest/rayon/"><code>rayon</code></a>というクレートも使える。第9章のイテレータに近い書き方で、分担を任せられる。</p>
+<section class="column">
+<h2 id="並列の事故も動かす前に止める"><a class="header" href="#並列の事故も動かす前に止める">並列の事故も、動かす前に止める</a></h2>
+<p>第1章のカウンタは、動かすたびに違う数を出した。並列処理の誤りは、いつも同じようには起きない。調べようとすると、出なくなることもある。</p>
+<p>公式の本は、<a href="https://doc.rust-lang.org/book/ch16-00-concurrency.html">Rustを作った人たちの考えの変化</a>を伝えている。初めは、メモリの事故と並列の事故は別の問題で、別の方法で防ぐものだと考えていた。作り進めるうちに、所有権と型の仕組みが、両方に効くと分かった。</p>
+<p>ここまで読んだ人には、理由が見える。解放後の使用は、片づけた人のほかに、まだ使う人がいると起きる。データ競合は、書き込む人のほかに、同時に触る人がいると起きる。どちらも、「いま、誰がこの値に触れてよいのか」がはっきりしていれば防げる。第3章と第4章の規則が決めていたのは、それだった。スレッドのために加わったのは、<code>Send</code>と<code>Sync</code>という2つの印である。</p>
+<p>Rustでは、この性質を、「恐れずに書ける並列処理」(fearless concurrency)と呼んでいる。間違えなくなる、という意味ではない。デッドロックも、順番の誤りも残る。ただ、データ競合を疑って、同じプログラムを夜中に100回動かすことは、しなくてよい。</p>
+</section>
+<h2 id="演習"><a class="header" href="#演習">演習</a></h2>
+<p>演習は、<code>exercises/ch11/src/lib.rs</code>に書く。テストは、ターミナルで<code>exercises</code>フォルダに移って実行する。</p>
+<p>11日目の分は、演習1である。演習2と演習3は、時間の余った日に解けばよい。どの問題でも、<code>use</code>の行は、必要に応じて自分で書き足す。</p>
+<p>テストがいつまでも終わらないときは、<code>Ctrl</code>+<code>C</code>で止め、誰が何を待っているかを考えてみよう。</p>
+<div class="exercise">
+<h3 id="演習1基本-第1章のカウンタ"><a class="header" href="#演習1基本-第1章のカウンタ">演習1(基本) 第1章のカウンタ</a></h3>
+<p><code>workers</code>個のスレッドが、1つのカウンタを<code>times</code>回ずつ増やす関数<code>count_together</code>を書いてみよう。何度動かしても、同じ値にならなければならない。</p>
+<pre><code class="language-bash">cargo test -p ch11 --test ex1
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>同じ値を、順番に書き換えたい。全部のスレッドが終わるまで、待ってもよい。11.8節の表では、どれに当たるだろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>thread::scope</code>と<code>Mutex</code>を使う。最後に中身を取り出すには、<code>lock()</code>のほか、箱ごと譲り受けて中身を返す<code>into_inner()</code>も使える。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let counter = /* 0をしまった箱 */;
+thread::scope(|s| {
+    for _ in 0..workers {
+        s.spawn(|| {
+            /* times回、借りて増やす */
+        });
+    }
+});
+/* 中身を返す */</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習2挑戦-合計を分担する"><a class="header" href="#演習2挑戦-合計を分担する">演習2(挑戦) 合計を分担する</a></h3>
+<p><code>values</code>を最大<code>parts</code>個に分け、別々のスレッドで合計する関数<code>parallel_sum</code>を書いてみよう。割り切れない個数や、空のスライスでも、正しく動くようにする。<code>parts</code>が0なら、1として扱う。</p>
+<p>テストが確かめるのは、合計だけである。10個を3つに分けたとき、スレッドが4つになっていないかは、自分で確かめてみよう。</p>
+<pre><code class="language-bash">cargo test -p ch11 --test ex2
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>書き換える値を、分け合う必要はない。10個を3つに分けるとき、1つ分は何個にすればよいだろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>values.chunks(size)</code>は、<code>size</code>個ずつのスライスを流す。<code>size</code>が0だとパニックする。切り上げの割り算には、<code>div_ceil</code>が使える。</p>
+<p>E0373が出たら、クロージャに<code>move</code>を付ける。<code>part</code>は参照なので、元の<code>values</code>は譲られない。</p>
+<p>全部のスレッドを始めてから、<code>join</code>する。1つ始めるごとに<code>join</code>すると、順番に動くのと同じになる。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let size = /* 1つ分の個数。1以上にする */;
+thread::scope(|s| {
+    let mut handles = Vec::new();
+    for part in values.chunks(size) {
+        handles.push(/* partを合計するスレッド */);
+    }
+    let mut total = 0;
+    for handle in handles {
+        /* 結果を受け取って足す */
+    }
+    total
+})</code></pre>
+</details>
+</div>
+
+<div class="exercise">
+<h3 id="演習3挑戦-現場からの報告"><a class="header" href="#演習3挑戦-現場からの報告">演習3(挑戦) 現場からの報告</a></h3>
+<p>現場ごとにスレッドを1つ始め、階の高さを合計して、チャネルで送る。受け取った<code>(名前, 合計)</code>を、名前の順に並べて返す関数<code>collect_reports</code>を書いてみよう。</p>
+<pre><code class="language-bash">cargo test -p ch11 --test ex3
+</code></pre>
+<details>
+<summary>ヒント1: 考え方</summary>
+<p>送り主は何人もいて、受け取る人は1人である。受け取りが終わるのは、いつだろうか。</p>
+</details>
+<details>
+<summary>ヒント2: 使う機能</summary>
+<p><code>mpsc::channel</code>を使う。スレッドごとに、<code>sender</code>を<code>clone</code>して渡す。届く順番は毎回違うので、集めた後に<code>sort</code>する。</p>
+</details>
+<details>
+<summary>ヒント3: コードの骨組み</summary>
+<pre><code class="language-rust ignore">let (sender, receiver) = mpsc::channel();
+for site in sites {
+    let sender = /* 複製 */;
+    thread::spawn(move || {
+        /* 合計して、名前と一緒に送る */
+    });
+}
+/* 残ったsenderを片づける */
+let mut reports: Vec&lt;(String, u32)&gt; = /* 届いたものを集める */;
+/* 並べて返す */</code></pre>
+</details>
+</div>
+
+<h2 id="まとめ"><a class="header" href="#まとめ">まとめ</a></h2>
+<ul>
+<li><code>spawn</code>で始め、<code>join</code>で待つ。必ず待つと決まっているなら、<code>scope</code>で借りて使える。</li>
+<li>スレッドに渡せるかどうかは、<code>Send</code>と<code>Sync</code>が決める。</li>
+<li><code>Mutex</code>は1人ずつ触らせ、<code>Arc</code>は何人かで持たせる。チャネルは、結果を送る。</li>
+<li>データ競合は、コンパイルで止まる。デッドロックは、止まらない。</li>
+</ul>
+<p>これで、部品はそろった。次の第12章では、ここまでの道具を組み合わせて、前の夜の続きから始まる、灯台の記録帳を作る。</p>
+<p>公式本の対応章: <a href="https://doc.rust-lang.org/book/ch16-00-concurrency.html">16 Fearless Concurrency</a></p>
+<h2 id="その夜の続き"><a class="header" href="#その夜の続き">その夜の続き</a></h2>
+<div class="opening">
+<p>「選んだら、先に名前を書きましょう」</p>
+<p>記録係がそう決めると、1本きりのチョークの前に行列ができた。わたしたちはパンとおむすびを食べながら、順番を待った。</p>
+<p>夜明け前、2人でてっぺんのランプをつけた。光が暗い海の上をまっすぐに伸びていくのを、記録係は目で追った。</p>
+<p>「この明かりは、朝になってもここにあるんですね」</p>
+<p>明日が、わたしの最後の夜だった。</p>
+</div>
+
+<div class="door town">
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/town/n11.svg" alt="夜の街。灯台に、新しく明かりがついた"><span class="img-wrapper"><img src="images/town/n11.svg" alt="夜の街。灯台に、新しく明かりがついた"></span></label></p>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch10.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch12.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch10.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch12.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="assets/pages-73ae7218.js"></script>
+        <script src="assets/spread-bc23b5a0.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
